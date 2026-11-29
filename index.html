@@ -127,6 +127,10 @@
             font-style: italic;
             margin: 4px 0 6px 0;
         }
+		
+		.role i {
+			font-style: normal;
+}
         
         /* Featured Blocks */
         .featured {
@@ -169,13 +173,31 @@
 
 		<div class="program-title">Experimental Mathematics</div>
 
+		<div class="category-label">Brocard's Conjecture</div>
+
 		<ul class="section-list">
-			<li class="pub-item">
+			<li class="pub-item featured">
 			<h2>An Algorithmic Account of Prime Populations Between Prime Squares</h2>
-			<p class="role">Almost all intervals between consecutive prime squares contain at least a fixed positive fraction of the prime count predicted by the prime number theorem, and hence at least four primes. A rolling segmented sieve gives exact counts for 283,146 intervals through 4,000,037<sup>2</sup> ≈ 1.6 x 10<sup>13</sup>. An overlap ledger tracks repeated divisor hits, and a floor-count certificate gives lower bounds without locating individual primes.</p>
+			<p class="role">Almost all intervals between consecutive prime squares contain at least a fixed positive fraction of the prime count predicted by the prime number theorem, and hence at least four primes. A rolling segmented sieve gives exact counts for 283,146 intervals through 4,000,037<sup>2</sup> ≈ 1.6 x 10<sup>13</sup>. A separate certificate uses overlaps among composite multiples to give lower bounds without locating individual primes.</p>
 			<div class="links" style="display: flex; gap: 50px;">
 				<a href="https://zenodo.org/records/24590276">View on Zenodo</a>
 				<a href="https://github.com/michaelmross/prime-counting">Repo</a>
+			</div>
+		</li>
+		<li class="pub-item featured">
+			<h2>A Pair-Credit Sieve Bound for Primes and Rough Semiprimes Between <i>P</i><sup>2</sup> and (<i>P</i>+2)<sup>2</sup></h2>
+			<p class="role">By counting pairs of small prime divisors together, the sieve gives a lower bound in every sufficiently large interval P<sup>2</sup>,(P+2)<sup>2</sup>. Primes and weighted semiprimes whose factors both exceed <i>P</i><sup>4/15</sup> together contribute at least 1.33 times the predicted prime count. The paper gives an explicit threshold for the semiprime contribution below which primes alone supply a fixed positive fraction of that count.</p>
+			<div class="links" style="display: flex; gap: 50px;">
+				<a href="https://zenodo.org/records/24657317">View on Zenodo</a>
+				<a href="https://github.com/michaelmross/pair-weighted-sieve">Repo</a>
+			</div>
+		</li>
+		<li class="pub-item featured">
+			<h2>Survivors of Square-Residue Coverings at <i>p</i> = 419 and <i>p</i> = 881</h2>
+			<p class="role">How many positions must survive sieving if all we know about the starting point is that it is a square divisible by <i>p</i>? At <i>p</i>=419, every allowed choice of residues leaves at least four positions uncovered. At <i>p</i>=881, fixing the residues of 881<sup>2</sup> for primes through 59 guarantees four survivors for every remaining choice. Fixing them through 61 guarantees seven.</p>
+			<div class="links" style="display: flex; gap: 50px;">
+				<a href="https://zenodo.org/records/24657381">View on Zenodo</a>
+				<a href="https://github.com/michaelmross/pair-weighted-sieve">Repo</a>
 			</div>
 		</li>
 		</ul>
