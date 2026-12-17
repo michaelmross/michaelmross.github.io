@@ -194,41 +194,41 @@ for each prime p ≤ Z in increasing order
 <div class="formula"><span class="term">D(θ) = u [ω(u) − ∫<sub>1</sub><sup>u/2</sup> ω(t) ω(u − t) dt].</span></div>
 <p>The first curve models the reciprocal sum. In the second, the first term inside the brackets counts labels by density. The integral combines the densities of the two factors, stopping at the diagonal to count each pair once. The balance is expressed in units of <span class="m">H/log(P<sup>2</sup>)</span>. Solving <span class="m">F(α) = 1</span> and <span class="m">D(β) = 0</span> numerically gives the two exponents in Section 4. Evaluating <span class="m">F(β)</span> gives the revised comparison constant. The finite counting algorithm uses none of these approximations.</p>
 <h2 id="s7">Scripts and reproducible examples</h2>
-<p>Three programs count primes or certify lower bounds. The other two check the forecasts in Section 4 and the large calculation in Section 5. Choose a filename to download its source.</p>
-<p>These are JavaScript files for Node.js. They need no additional packages. Extract the ZIP archive and open a terminal in the folder containing this page. The commands below use the <code>code</code> and <code>data</code> subfolders.</p>
+<p>Three programs count primes or certify lower bounds. The other two check the forecasts in Section 4 and the large calculation in Section 5. Click on a filename to download its source.</p>
+<p>These are JavaScript files for Node.js. They need no additional packages.</p>
 <h3>Counting primes</h3>
 <section class="program">
 <h4><a href="code/ribbon_fast.cjs" download>ribbon_fast.cjs</a> <span>One interval</span></h4>
 <p>Reproduce the opening example. The first command reports the first guarantee of four and the first exact count. The second evaluates the original reciprocal-row forecast alone.</p>
-<pre>node code/ribbon_fast.cjs 29 31
-node code/ribbon_fast.cjs 100151 100153 --predict</pre>
+<pre>node ribbon_fast.cjs 29 31
+note ribbon_fast.cjs 100151 100153 --predict</pre>
 <p>Use <code>--csv profile.csv</code> to save every cutoff to a new file. Use <code>--through 5</code> on the first example to stop at a lower bound of 14. Omit that option for the complete calculation.</p>
 </section>
 <section class="program">
 <h4><a href="code/ribbon_band.cjs" download>ribbon_band.cjs</a> <span>A band of cutoffs</span></h4>
 <p>Check a forecast without computing every earlier cutoff. Here the balance rises from −2,883 at 197 to +120 at 199. Those consecutive prime steps bracket the first success.</p>
-<pre>node code/ribbon_band.cjs 1000037 1000039 --from 193 --through 211 --all</pre>
+<pre>note ribbon_band.cjs 1000037 1000039 --from 193 --through 211 --all</pre>
 <p>For long runs, add <code>--state run.jsonl</code> to save progress after each block. Repeat the same command to resume. The single-interval and band programs include the endpoint squares by default. Use <code>--open</code> to exclude them.</p>
 </section>
 <section class="program">
 <h4><a href="code/ribbon_range.cjs" download>ribbon_range.cjs</a> <span>Consecutive prime roots</span></h4>
 <p>Count primes strictly between each successive pair of prime squares. The four intervals from 29 through 43 contain 16, 57, 44 and 20 primes, respectively. Add <code>--profile</code> as shown to record the cutoffs as well.</p>
-<pre>node code/ribbon_range.cjs --start 29 --end 43 --profile --out example.csv</pre>
+<pre>note ribbon_range.cjs --start 29 --end 43 --profile --out example.csv</pre>
 </section>
 <h3>Checking the evidence</h3>
 <section class="program">
 <h4><a href="code/ribbon_scatter.cjs" download>ribbon_scatter.cjs</a> <span>Forecast accuracy</span></h4>
 <p>Compare forecasts with observed cutoffs for the 279 twin pairs in Section 4. The first command uses the two sample files below. The second recomputes the two exponents and the revised comparison constant. The third examines the close calls near the two largest roots.</p>
-<pre>node code/ribbon_scatter.cjs
-node code/ribbon_scatter.cjs --constants
-node code/ribbon_scatter.cjs --near-tie</pre>
+<pre>note ribbon_scatter.cjs
+note ribbon_scatter.cjs --constants
+note ribbon_scatter.cjs --near-tie</pre>
 <p>The samples are <a href="data/twin_window_crossovers.csv" download>twin_window_crossovers.csv</a> and <a href="data/ribbon_64_twins_10m.csv" download>ribbon_64_twins_10m.csv</a>. Add <code>--recount</code> to the first command for a slower check that recomputes the balances. The <a href="notes/ribbon_buchstab_v3.md" download>forecasting note</a> gives the derivation.</p>
 </section>
 <section class="program">
 <h4><a href="code/ribbon_check11.cjs" download>ribbon_check11.cjs</a> <span>The 50-block calculation</span></h4>
 <p>Read the saved counters in <a href="data/check11.jsonl" download>check11.jsonl</a> for <span class="m">P = 100,000,000,817</span>. The first command verifies the crossing at 19,531 and the subdivision result at 19,507. The second lists the contribution of each block. Both use the completed journal, so the large sieve run need not be repeated.</p>
-<pre>node code/ribbon_check11.cjs
-node code/ribbon_check11.cjs --blocks</pre>
+<pre>note ribbon_check11.cjs
+note ribbon_check11.cjs --blocks</pre>
 </section>
 <p>For a quick installation check, each of the three counting programs accepts <code>--self-test</code>.</p>
 <footer><a href="#top">Return to the top</a> &nbsp; · &nbsp; The fast ribbon algorithm &nbsp; · &nbsp; Michael M. Ross</footer></main>
