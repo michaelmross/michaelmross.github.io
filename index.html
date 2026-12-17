@@ -1,585 +1,285 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <link rel="canonical" href="https://michaelmross.github.io/" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Michael M. Ross | Recent Publications</title>
-    <meta name="description" content="Independent research by Michael M. Ross on computational number theory.">
-	<link rel="icon" type="image/png" href="./favicon.png">
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>The fast ribbon algorithm · Counting primes between squares</title>
+<style>
+:root{--ink:#152f3b;--soft:#476371;--accent:#00665c;--wash:#e9f4ee;--rule:#c9d8d6;--gold:#f6bc54;--sans:system-ui,-apple-system,"Segoe UI",sans-serif}
+*{box-sizing:border-box}
+body{margin:0;color:var(--ink);background:#fbfcf9;font:18px/1.61 Georgia,"Times New Roman",serif}
+main{width:min(848px,92%);margin:0 auto;padding:44px 0 80px}
+header{border-top:6px solid var(--accent);padding:19px 0 26px;margin-bottom:31px;border-bottom:1px solid var(--rule)}
+.cap,h2,h3,h4,nav,table,figure,footer{font-family:var(--sans)}
+.cap{font-weight:750;color:var(--accent);font-size:12px;text-transform:uppercase;letter-spacing:.14em}
+h1{font-size:clamp(38px,6vw,59px);line-height:1.09;letter-spacing:-.04em;font-weight:500;margin:22px 0 10px}
+.subtitle{font:400 clamp(17px,2.6vw,22px)/1.45 var(--sans);color:var(--soft)}
+nav{display:flex;flex-wrap:wrap;column-gap:20px;row-gap:6px;margin-top:22px;font-size:14px}
+a{color:var(--accent);text-underline-offset:3px}
+h2{font-size:clamp(23px,3.1vw,29px);letter-spacing:-.025em;line-height:1.23;margin:47px 0 19px;border-top:1px solid var(--rule);padding-top:24px}
+h3{font-size:20px;line-height:1.32;margin:32px 0 14px;letter-spacing:-.015em}
+p,ul{margin:0 0 18px}li+li{margin-top:9px}li::marker{color:var(--accent)}
+h2,h3,h4{break-after:avoid}p,li{widows:3;orphans:3}
+.m,.formula{font-family:"Cambria Math",Cambria,"Times New Roman",serif}
+.m{white-space:nowrap;font-size:1.02em}
+.formula{text-align:center;font-size:1.12em;background:#f1f5f3;margin:14px auto 21px;padding:13px 10px;border-left:3px solid #87b9ab;break-inside:avoid}
+.term{display:inline-block;white-space:nowrap;margin:2px 8px}
+sub,sup{font-size:.7em;line-height:0}
+.sum{vertical-align:middle;display:inline-flex;align-items:center;flex-direction:column;font-size:1.42em;line-height:1.04;margin:0 .15em}
+.sum small{font:normal .47em/1.18 "Cambria Math",Georgia,serif;margin:3px 0}
+.frac{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;font-size:.85em;padding:0 3px;line-height:1.12}.frac span:first-child{border-bottom:1px solid}
+.scroll,.twrap{overflow-x:auto}
+.twrap{margin:18px 0 24px;break-inside:avoid}
+table{font-variant-numeric:tabular-nums;width:100%;border-collapse:collapse;background:white;font-size:15px;line-height:1.4}
+td,th{text-align:right;padding:9px 13px;border-bottom:1px solid var(--rule)}
+th{color:#f7fffa;background:#194552;font-size:.93em;font-weight:630}
+td:first-child,th:first-child{text-align:left}
+tr:nth-child(even){background:#f4f7f5}tr.hit{background:#d7eee2;color:#054d41}
+pre,code{font:14px/1.55 Consolas,"Courier New",monospace}
+pre{background:#122f3a;color:#edf6f5;padding:20px;border-radius:6px;overflow-x:auto;margin:0 0 22px;break-inside:avoid}
+code{background:#e5efeb;padding:2px 4px;overflow-wrap:anywhere}
+.explore{border:1px solid #b9d2ca;border-radius:10px;margin:24px 0;padding:22px 24px;background:white;box-shadow:0 3px 15px #24433708;break-inside:avoid}
+.explore p{font-size:15px;line-height:1.48;margin:7px 0 14px}
+.switch{display:flex;gap:6px;flex-wrap:wrap}
+button{font:inherit;font-size:14px;font-weight:600;color:var(--ink);cursor:pointer;border-radius:5px}
+.switch button{background:white;border:1px solid #89acaa;padding:7px 14px}
+.switch button[aria-pressed=true]{color:white;background:var(--ink);border-color:var(--ink)}
+button:focus-visible,button:hover{outline:2px solid #175e95;outline-offset:-2px}
+.readout{font-size:14px;color:var(--soft);margin:10px 0 16px}
+.nums{font-size:clamp(17px,3vw,22px);color:var(--ink);font-variant-numeric:tabular-nums}
+.nums strong{color:var(--accent)}
+h4{font-weight:650;font-size:14px;margin:18px 0 5px}
+h4 small{font-weight:450;color:var(--soft);margin-left:6px;font-size:13px}
+.labels,.grid{display:grid;gap:3px;font-size:13px;font-variant-numeric:tabular-nums}
+.labels{grid-template-columns:repeat(25,minmax(0,1fr))}
+.grid{grid-template-columns:36px repeat(20,minmax(0,1fr));min-width:630px}
+.tile,.axis,.corner{display:flex;align-items:center;justify-content:center;min-height:31px;border:0;padding:0;font-size:13px}
+.axis,.corner{font-size:12px;color:var(--soft)}
+.live{background:#ccece1;color:#004a40}
+.off{background:#eef0f2;color:#61737c;font-weight:400;text-decoration:line-through}
+.picked{background:var(--gold);color:#412b0d;font-weight:700}
+.key{display:flex;flex-wrap:wrap;gap:14px;margin-top:12px;font-size:12px}
+.key span:before{content:'';display:inline-block;width:10px;height:10px;background:#94d7c0;margin-right:6px;border-radius:2px}
+.key span:nth-child(2):before{background:#dce1e4}.key span:last-child:before{background:var(--gold)}
+.detail{margin-top:12px;font-size:15px;line-height:1.4;border-left:3px solid var(--gold);padding:10px 12px;background:#fff7e8}
+footer{font-size:13px;border-top:1px solid var(--rule);padding-top:18px;margin-top:32px}
+@media(max-width:790px){.labels{grid-template-columns:repeat(13,1fr)}body{font-size:17px}.explore{padding:15px 12px}.twrap table{font-size:14px}td,th{padding:8px}.formula{font-size:1.03em}}
+@media(max-width:520px){.labels{grid-template-columns:repeat(7,1fr)}.switch button{font-size:13px;padding:6px 8px}main{padding-top:20px}.formula{overflow-x:auto}.term{margin:4px 2px}h3{font-size:18px}h4 small{display:block;margin-left:0}}
+@media print{
+@page{size:auto;margin:16mm}
+html,body,*{print-color-adjust:exact;-webkit-print-color-adjust:exact}
+body{background:white;font-size:11.2pt;line-height:1.41}main{width:100%;padding:0;margin:0}
+h1{font-size:30pt}h2{font-size:16pt;margin:21px 0 11px;padding-top:13px}h3{font-size:13pt;margin:15px 0 9px}
+p,ul{margin-bottom:10px}nav,footer,.explore p, .switch button[aria-pressed=false]{display:none}
+pre,code{font-size:9pt}pre{white-space:pre-wrap;padding:12px}.twrap,.scroll{overflow:visible}table{font-size:9.5pt}td,th{padding:5px 8px}
+.labels{grid-template-columns:repeat(25,1fr)}.grid{min-width:0;grid-template-columns:31px repeat(20,1fr)}
+.tile,.axis,.corner{font-size:9pt;min-height:22px}.explore{padding:12px;box-shadow:none}
+.formula{margin:7px 0 12px;padding:6px;font-size:12pt}.term{margin:3px 6px}
+}
+.program{border-top:1px solid var(--rule);padding:3px 0 6px;break-inside:avoid}
+.program h4{font:600 17px/1.4 var(--sans);margin:16px 0 12px;display:flex;align-items:baseline;gap:4px 14px;flex-wrap:wrap}
+.program h4 a{font:600 16px/1.5 Consolas,"Courier New",monospace}
+.program p{margin:0 0 12px}
+.program pre{margin:12px 0 15px;white-space:pre-wrap;overflow-wrap:anywhere;padding:13px 16px}
+.program a{overflow-wrap:anywhere}
+@media print{.program h4,.program h4 a{font-size:12pt}.program pre{padding:8px 10px}}
+</style></head>
+<body><main id="top">
+<header><div class="cap">Computational number theory &nbsp; / &nbsp; Algorithm note</div>
+<h1>The fast ribbon algorithm</h1><div class="subtitle">Counting primes between squares with a multiplication table</div>
+<nav aria-label="Contents"><a href="#demo-area">Try the table</a><a href="#s2">Remainders</a><a href="#s3">Algorithm</a><a href="#s4">Prediction</a><a href="#s5">Large example</a><a href="#s7">Scripts &amp; data</a></nav></header>
+<p>Between the squares of 29 and 31, including the squares themselves, there are 121 integers. The multiplication table has 357 entries in that same interval, even after we omit the row of ones and count each factor pair only once. With so many entries available, how can we show that the table must leave room for primes?</p>
+<p>Look at 858. It occupies seven places in the table.</p>
+<div class="formula" aria-label="Seven distinct factorizations of 858"><span class="term">2 × 429</span><span class="term">3 × 286</span><span class="term">6 × 143</span><span class="term">11 × 78</span><span class="term">13 × 66</span><span class="term">22 × 39</span><span class="term">26 × 33</span></div>
+<p>All seven places account for a single integer. Sieve out the even numbers and every one of those entries disappears, including the ones in odd-numbered rows. For 858 alone, the table loses seven entries while the interval loses just one integer.</p>
+<p>After sieving through 2 and 3, only <strong>33 table entries remain for 41 integers</strong>. Even if every entry covers a different integer, at least eight integers have no place in the table. Each must be prime.</p>
+<p>Brocard’s conjecture asks for at least four primes strictly between the squares of consecutive primes <span class="m">P &lt; Q</span> with <span class="m">P ≥ 3</span>. The count above already gives twice that guarantee for 29 and 31. Continuing the sieve through 7 gives the exact count of 16.</p>
+<p>The relevant part of the multiplication table forms a narrow <em>ribbon</em> between two curves. The fast algorithm visits each entry in the ribbon once and records which prime will erase it. From that record we can recover the count at every stage of the sieve. A single pass becomes exact by the cube-root cutoff.</p>
+<p>How soon the count guarantees four primes, and how accurately we can predict that point before visiting the entries, are the questions explored here.</p>
+<h2 id="s1">1. From the table to a prime count</h2>
+<p>Take the integer interval <span class="m">I = [L,U]</span> with <span class="m">L = P<sup>2</sup></span> and <span class="m">U = Q<sup>2</sup></span>, where <span class="m">P</span> and <span class="m">Q</span> are integers with <span class="m">2 ≤  P &lt; Q</span>. There are <span class="m">H = U−L + 1</span> <strong>labels</strong>, one for each integer. A <strong>cell</strong> is a factor pair <span class="m">(a,b)</span> satisfying</p>
+<div class="formula"><span class="term">2 ≤ a ≤ b,</span> <span class="term">L ≤ ab ≤ U.</span></div>
+<p>These cells lie in a ribbon between the curves <span class="m">b = L/a</span> and <span class="m">b = U/a</span>, on or above the diagonal. Starting at 2 excludes the uninformative factorization <span class="m">1 ×  n</span>. Counting only <span class="m">a ≤  b</span> keeps <span class="m">3 × 15</span> and discards its reflection <span class="m">15 × 3</span>. It still leaves both genuinely different factorizations of 45.</p>
+<p>A cutoff <span class="m">z</span> removes every label divisible by a prime at most <span class="m">z</span>, along with <strong>every cell carrying that label</strong>. Write <span class="m">S<sub>z</sub></span> for surviving labels, <span class="m">G<sub>z</sub></span> for surviving cells and <span class="m">B<sub>z</sub> = S<sub>z</sub>−G<sub>z</sub></span> for the signed balance. We use <span class="m">z = 0</span> for the unsieved table and require <span class="m">z &lt; L</span> so that no prime in the interval is removed.</p>
+<h3>The entire calculation from 25 to 49</h3>
+<div class="twrap"><table><thead><tr><th>Sieve through</th><th>Labels <span class="m">S<sub>z</sub></span></th><th>Cells <span class="m">G<sub>z</sub></span></th><th>Balance <span class="m">B<sub>z</sub></span></th><th>Primes guaranteed</th></tr></thead><tbody><tr><td>None</td><td>25</td><td>35</td><td>−10</td><td>0</td></tr><tr><td>2</td><td>13</td><td>8</td><td>5</td><td>5</td></tr><tr><td>3</td><td>9</td><td>3</td><td>6</td><td>6</td></tr></tbody></table></div>
+<p>After removing the even numbers, the eight remaining cells are</p>
+<div class="formula"><span class="term">3 × 9,  3 × 11,  3 × 13,  3 × 15,</span> <span class="term">5 × 5,  5 × 7,  5 × 9,  7 × 7.</span></div>
+<p>They occupy only seven labels because 45 occurs twice. Even without spotting the repetition, eight cells can cover at most eight of the thirteen odd labels. <strong>At least five must be prime.</strong> Sieving through 3 removes four labels and five cells. The three cells left have distinct products, 25, 35 and 49, so the other six labels are prime.</p><figure id="demo-area" class="explore">
+<div class="cap">Explore the ribbon &nbsp; / &nbsp; 25 to 49</div>
+<p>Choose a sieve step. Select any label or product to highlight all its occurrences. Try 45, then 30, then 29.</p>
+<div id="demo"><div class="switch" role="group" aria-label="Sieve through"><button type="button" data-z="0" aria-pressed="false">No sieve</button><button type="button" data-z="2" aria-pressed="true">Through 2</button><button type="button" data-z="3" aria-pressed="false">Through 3</button></div><div class="readout" aria-live="polite"><div class="nums"><b>13</b> labels − <b>8</b> cells = <strong>5</strong></div><div>The even labels and all their cells have disappeared.</div></div><h4>Integer labels</h4><div class="labels"><button type="button" data-n="25" class="tile live" aria-pressed="false" aria-label="Label 25, present">25</button><button type="button" data-n="26" class="tile off" aria-pressed="false" aria-label="Label 26, removed">26</button><button type="button" data-n="27" class="tile live" aria-pressed="false" aria-label="Label 27, present">27</button><button type="button" data-n="28" class="tile off" aria-pressed="false" aria-label="Label 28, removed">28</button><button type="button" data-n="29" class="tile live" aria-pressed="false" aria-label="Label 29, present">29</button><button type="button" data-n="30" class="tile off" aria-pressed="false" aria-label="Label 30, removed">30</button><button type="button" data-n="31" class="tile live" aria-pressed="false" aria-label="Label 31, present">31</button><button type="button" data-n="32" class="tile off" aria-pressed="false" aria-label="Label 32, removed">32</button><button type="button" data-n="33" class="tile live" aria-pressed="false" aria-label="Label 33, present">33</button><button type="button" data-n="34" class="tile off" aria-pressed="false" aria-label="Label 34, removed">34</button><button type="button" data-n="35" class="tile live" aria-pressed="false" aria-label="Label 35, present">35</button><button type="button" data-n="36" class="tile off" aria-pressed="false" aria-label="Label 36, removed">36</button><button type="button" data-n="37" class="tile live" aria-pressed="false" aria-label="Label 37, present">37</button><button type="button" data-n="38" class="tile off" aria-pressed="false" aria-label="Label 38, removed">38</button><button type="button" data-n="39" class="tile live" aria-pressed="false" aria-label="Label 39, present">39</button><button type="button" data-n="40" class="tile off" aria-pressed="false" aria-label="Label 40, removed">40</button><button type="button" data-n="41" class="tile live" aria-pressed="false" aria-label="Label 41, present">41</button><button type="button" data-n="42" class="tile off" aria-pressed="false" aria-label="Label 42, removed">42</button><button type="button" data-n="43" class="tile live" aria-pressed="false" aria-label="Label 43, present">43</button><button type="button" data-n="44" class="tile off" aria-pressed="false" aria-label="Label 44, removed">44</button><button type="button" data-n="45" class="tile live picked" aria-pressed="true" aria-label="Label 45, present">45</button><button type="button" data-n="46" class="tile off" aria-pressed="false" aria-label="Label 46, removed">46</button><button type="button" data-n="47" class="tile live" aria-pressed="false" aria-label="Label 47, present">47</button><button type="button" data-n="48" class="tile off" aria-pressed="false" aria-label="Label 48, removed">48</button><button type="button" data-n="49" class="tile live" aria-pressed="false" aria-label="Label 49, present">49</button></div><h4>Multiplication table <small>Rows a, columns b</small></h4><div class="scroll"><div class="grid"><span class="corner">a ∖ b</span><span class="axis">5</span><span class="axis">6</span><span class="axis">7</span><span class="axis">8</span><span class="axis">9</span><span class="axis">10</span><span class="axis">11</span><span class="axis">12</span><span class="axis">13</span><span class="axis">14</span><span class="axis">15</span><span class="axis">16</span><span class="axis">17</span><span class="axis">18</span><span class="axis">19</span><span class="axis">20</span><span class="axis">21</span><span class="axis">22</span><span class="axis">23</span><span class="axis">24</span><span class="axis">2</span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><button type="button" data-n="26" class="tile off" aria-pressed="false" aria-label="2 times 13 equals 26, removed">26</button><button type="button" data-n="28" class="tile off" aria-pressed="false" aria-label="2 times 14 equals 28, removed">28</button><button type="button" data-n="30" class="tile off" aria-pressed="false" aria-label="2 times 15 equals 30, removed">30</button><button type="button" data-n="32" class="tile off" aria-pressed="false" aria-label="2 times 16 equals 32, removed">32</button><button type="button" data-n="34" class="tile off" aria-pressed="false" aria-label="2 times 17 equals 34, removed">34</button><button type="button" data-n="36" class="tile off" aria-pressed="false" aria-label="2 times 18 equals 36, removed">36</button><button type="button" data-n="38" class="tile off" aria-pressed="false" aria-label="2 times 19 equals 38, removed">38</button><button type="button" data-n="40" class="tile off" aria-pressed="false" aria-label="2 times 20 equals 40, removed">40</button><button type="button" data-n="42" class="tile off" aria-pressed="false" aria-label="2 times 21 equals 42, removed">42</button><button type="button" data-n="44" class="tile off" aria-pressed="false" aria-label="2 times 22 equals 44, removed">44</button><button type="button" data-n="46" class="tile off" aria-pressed="false" aria-label="2 times 23 equals 46, removed">46</button><button type="button" data-n="48" class="tile off" aria-pressed="false" aria-label="2 times 24 equals 48, removed">48</button><span class="axis">3</span><span></span><span></span><span></span><span></span><button type="button" data-n="27" class="tile live" aria-pressed="false" aria-label="3 times 9 equals 27, present">27</button><button type="button" data-n="30" class="tile off" aria-pressed="false" aria-label="3 times 10 equals 30, removed">30</button><button type="button" data-n="33" class="tile live" aria-pressed="false" aria-label="3 times 11 equals 33, present">33</button><button type="button" data-n="36" class="tile off" aria-pressed="false" aria-label="3 times 12 equals 36, removed">36</button><button type="button" data-n="39" class="tile live" aria-pressed="false" aria-label="3 times 13 equals 39, present">39</button><button type="button" data-n="42" class="tile off" aria-pressed="false" aria-label="3 times 14 equals 42, removed">42</button><button type="button" data-n="45" class="tile live picked" aria-pressed="true" aria-label="3 times 15 equals 45, present">45</button><button type="button" data-n="48" class="tile off" aria-pressed="false" aria-label="3 times 16 equals 48, removed">48</button><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span class="axis">4</span><span></span><span></span><button type="button" data-n="28" class="tile off" aria-pressed="false" aria-label="4 times 7 equals 28, removed">28</button><button type="button" data-n="32" class="tile off" aria-pressed="false" aria-label="4 times 8 equals 32, removed">32</button><button type="button" data-n="36" class="tile off" aria-pressed="false" aria-label="4 times 9 equals 36, removed">36</button><button type="button" data-n="40" class="tile off" aria-pressed="false" aria-label="4 times 10 equals 40, removed">40</button><button type="button" data-n="44" class="tile off" aria-pressed="false" aria-label="4 times 11 equals 44, removed">44</button><button type="button" data-n="48" class="tile off" aria-pressed="false" aria-label="4 times 12 equals 48, removed">48</button><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span class="axis">5</span><button type="button" data-n="25" class="tile live" aria-pressed="false" aria-label="5 times 5 equals 25, present">25</button><button type="button" data-n="30" class="tile off" aria-pressed="false" aria-label="5 times 6 equals 30, removed">30</button><button type="button" data-n="35" class="tile live" aria-pressed="false" aria-label="5 times 7 equals 35, present">35</button><button type="button" data-n="40" class="tile off" aria-pressed="false" aria-label="5 times 8 equals 40, removed">40</button><button type="button" data-n="45" class="tile live picked" aria-pressed="true" aria-label="5 times 9 equals 45, present">45</button><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span class="axis">6</span><span></span><button type="button" data-n="36" class="tile off" aria-pressed="false" aria-label="6 times 6 equals 36, removed">36</button><button type="button" data-n="42" class="tile off" aria-pressed="false" aria-label="6 times 7 equals 42, removed">42</button><button type="button" data-n="48" class="tile off" aria-pressed="false" aria-label="6 times 8 equals 48, removed">48</button><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span class="axis">7</span><span></span><span></span><button type="button" data-n="49" class="tile live" aria-pressed="false" aria-label="7 times 7 equals 49, present">49</button><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></div></div><div class="key"><span>Surviving</span><span>Removed</span><span>Selected</span></div><div class="detail" role="status"><b>45</b> is 3 × 15 = 5 × 9. The step at 3 removes one label and 2 cells. The gain is 1.</div></div>
+<noscript>This view shows the step at 2. Open the downloaded file in a browser with JavaScript enabled to change the selection.</noscript></figure>
+<p>For the open interval <span class="m">(P<sup>2</sup>,Q<sup>2</sup>)</span> use <span class="m">L = P<sup>2</sup> + 1</span> and <span class="m">U = Q<sup>2</sup>−1</span>. When the roots are prime, each endpoint square contributes one label and one cell until removed. The balance is therefore identical in both conventions. The single-interval examples below include the squares, as the fast script does by default.</p>
+<h2 id="s2">2. Exactly what remains to be counted</h2>
+<p>Let <span class="m">c(n)</span> be the number of cells carrying <span class="m">n</span>. Pairing each divisor with its cofactor and counting a square's diagonal once gives <span class="m">c(n) = ⌈τ(n)/2⌉−1</span>, where <span class="m">τ(n)</span> counts all positive divisors. The subtraction excludes the pair containing 1.</p>
+<div class="twrap"><table><thead><tr><th>Surviving label</th><th>Cells</th><th>Contribution to the balance</th></tr></thead><tbody><tr><td>29</td><td>0</td><td>+1</td></tr><tr><td>25, 27 or 35</td><td>1 each</td><td>0</td></tr><tr><td>45</td><td>2</td><td>−1</td></tr><tr><td>30</td><td>3</td><td>−2</td></tr></tbody></table></div>
+<p>Let <span class="m">Π(I)</span> count primes in the interval. The <strong>remainder</strong> <span class="m">E<sub>z</sub></span> counts the extra copies of surviving composite labels, beyond the first cell for each. If <span class="m">P<sup>−</sup>(n)</span> denotes the least prime factor of <span class="m">n</span>, then</p>
+<div class="formula"><span class="term">E<sub>z</sub> = <span class="sum">∑<small>n ∈ I composite<br>P<sup>−</sup>(n) &gt; z</small></span> (c(n) − 1),</span> <span class="term">Π(I) = B<sub>z</sub> + E<sub>z</sub>.</span></div>
+<p>Every surviving prime contributes one to the balance. Every surviving composite has at least one cell and contributes <span class="m">1−c(n)</span>. Adding these contributions proves the identity. It also proves that <span class="m">max(0,B<sub>z</sub>)</span> is a lower bound. A negative balance means that extra copies outnumber the primes.</p>
+<p>At the next sieving prime <span class="m">p</span>, a removed label increases the balance by <span class="m">c(n)−1 ≥ 0</span>. Thus the balance can only rise or stay fixed. Once a bound has been reached, it cannot be lost.</p>
+<h3>Three cutoffs answer three questions</h3>
+<p>Write <span class="m">k = ⌊ U<sup>1/3</sup>⌋</span> and assume <span class="m">k &lt; L</span>, as in all the examples here.</p>
+<ul><li><strong>When are four primes guaranteed?</strong> The first cutoff <span class="m">z<sub>4</sub></span> with <span class="m">B<sub>z</sub> ≥ 4</span> suffices. If the interval contains fewer than four primes, there is no such cutoff.</li><li><strong>When does the balance first equal the prime count?</strong> The first exact cutoff <span class="m">z<sub>exact</sub></span> is the largest least prime factor of any label having two or more cells. Use zero if there are no such labels. This is the moment the last extra copy disappears.</li><li><strong>How far must the algorithm run to guarantee exactness in advance?</strong> Sieving through <span class="m">k</span> always suffices. Any surviving product of three or more primes, allowing repetitions, would be at least <span class="m">(k + 1)<sup>3</sup> &gt; U</span>. Consequently every surviving composite is a product of exactly two primes and has one cell. Hence <span class="m">B<sub>k</sub> = Π(I)</span>.</li></ul>
+<p>The cube-root cutoff is safe even when the balance becomes exact earlier. A prime cube such as 27 already has only one cell. A flat step alone does not establish exactness, since a later prime may still remove an extra copy.</p>
+<h3>A second example, from <span class="m">29<sup>2</sup></span> to <span class="m">31<sup>2</sup></span></h3>
+<div class="twrap"><table><thead><tr><th>Sieve through</th><th>Labels</th><th>Cells</th><th>Balance</th><th>Extra copies <span class="m">E<sub>z</sub></span></th></tr></thead><tbody><tr><td>None</td><td>121</td><td>357</td><td>−236</td><td>252</td></tr><tr><td>2</td><td>61</td><td>82</td><td>−21</td><td>37</td></tr><tr><td>3</td><td>41</td><td>33</td><td>8</td><td>8</td></tr><tr><td>5</td><td>33</td><td>19</td><td>14</td><td>2</td></tr><tr><td>7</td><td>28</td><td>12</td><td>16</td><td>0</td></tr></tbody></table></div>
+<p>Here <span class="m">z<sub>4</sub> = 3</span>, <span class="m">z<sub>exact</sub> = 7</span> and <span class="m">k = 9</span>. At cutoff 5 the two remaining extra copies can be named individually.</p>
+<div class="formula"><span class="term">847 = 7 × 121 = 11 × 77,</span> <span class="term">931 = 7 × 133 = 19 × 49.</span></div>
+<p>The step at 7 removes five labels and seven cells. The difference increases by exactly two. Since 7 is the last prime through 9, the final balance certifies exactly 16 primes. The remainder column can now be filled in retrospectively by subtracting each balance from 16.</p>
+<h2 id="s3">3. How one pass gives every cutoff</h2>
+<h3>Finding a row by division</h3>
+<p>In row <span class="m">a</span> the column numbers run from <span class="m">max(a,⌈ L/a⌉)</span> to <span class="m">⌊ U/a⌋</span>. The program can work with small <strong>offsets from the left endpoint</strong> even when the square itself has many digits. Put</p>
+<div class="formula"><span class="term">r<sub>a</sub> = (−L) mod a,</span> <span class="term">j<sub>a</sub> = max(r<sub>a</sub>, a² − L),</span></div>
+<p>where the remainder is in <span class="m">0,…,a−1</span>. The first multiple of <span class="m">a</span> at or above <span class="m">L</span> has offset <span class="m">r<sub>a</sub></span>. The diagonal restriction moves it forward to <span class="m">a<sup>2</sup>−L</span> if necessary. The row then visits offsets <span class="m">j<sub>a</sub>,j<sub>a</sub> + a,j<sub>a</sub> + 2a,…</span> below <span class="m">H</span>.</p>
+<p>For <span class="m">L = 25</span>, row 6 would start at 30, since <span class="m">r<sub>6</sub> = 5</span>. But <span class="m">6 × 5</span> is already represented by <span class="m">5 × 6</span>. The diagonal moves the start to 36, leaving 36, 42 and 48. This division remainder determines positions exactly. It is distinct from the extra-copy remainder <span class="m">E<sub>z</sub></span>.</p>
+<h3>Recording the first prime once</h3>
+<p>Choose a final cutoff <span class="m">Z</span>, usually <span class="m">k</span>. Give each label a tag equal to the first prime through <span class="m">Z</span> that divides it. Give untouched labels tag zero. For each tag keep two totals, one for labels and one for cells. In the following pseudocode, all counters start at zero.</p>
+<pre>first[0 .. H−1] = 0
+for each prime p ≤ Z in increasing order
+    for j = (−L mod p), (−L mod p) + p, ... below H
+        if first[j] = 0
+            first[j] = p
 
-    <script type="application/ld+json">
-    {
-      "@context": "https://schema.org",
-      "@type": "Person",
-      "name": "Michael M. Ross",
-      "url": "https://naturalnumbers.org/",
-      "sameAs": [
-        "https://github.com/michaelmross",
-        "https://www.linkedin.com/in/michaelmross/",
-        "https://www.quora.com/profile/Michael-Mark-Ross",
-        "https://michaelmarkross.substack.com/",
-        "https://orcid.org/0009-0001-3428-5337",
-        "https://scholar.google.com/citations?user=DV3pqqgAAAAJ&hl=en"
-      ],
-      "jobTitle": "Independent Mathematician",
-      "knowsAbout": [
-        "Number Theory",
-        "Goldbach's Conjecture",
-        "Collatz Conjecture",
-        "Legendre Conjecture",
-        "computational mathematics"
-      ]
+for j = 0, ..., H−1
+    labels[first[j]] += 1
+
+for a = 2, ..., floor(sqrt(U))
+    j = max((−L mod a), a² − L)
+    while j &lt; H
+        cells[first[j]] += 1
+        j += a
+
+S = H
+G = sum of all cell counts, including tag zero
+report the unsieved S, G, S−G
+for each prime p ≤ Z in increasing order
+    S -= labels[p]
+    G -= cells[p]
+    report p, S, G, S−G</pre>
+<p>For example, 30 adds one to the label total for 2. Its cells <span class="m">2 × 15</span>, <span class="m">3 × 10</span> and <span class="m">5 × 6</span> all add to the cell total for 2. Every visit uses the tag of the <strong>product</strong>. A cell in row 5 can therefore disappear at 2.</p>
+<p>If <span class="m">D<sub>p</sub></span> labels and <span class="m">C<sub>p</sub></span> cells have tag <span class="m">p</span>, the gain at that step is <span class="m">C<sub>p</sub>−D<sub>p</sub></span>. For a complete run through <span class="m">k</span>, the gains <strong>after</strong> any earlier cutoff sum to its remainder.</p>
+<div class="formula"><span class="term">E<sub>z</sub> = <span class="sum">∑<small>z &lt; p ≤ k</small></span> (C<sub>p</sub> − D<sub>p</sub>).</span></div>
+<p>This also gives a way to read the first exact cutoff from a complete profile. Find the last strictly positive gain. No earlier cutoff can be exact if such a gain still lies ahead.</p>
+<h3>What makes the implementation fast</h3>
+<p>The basic method visits each table cell once, however many cutoffs are requested. Its main costs are marking multiples and visiting cells. It stores a tag per label and two counters per tag. It never has to store the two-dimensional table or fully factor every integer.</p>
+<p>The second version computes the unsieved, odd and through-3 totals by row lengths and residue counts. From 5 onward both factors must be coprime to 30. Only eight residues remain in each group of 30 integers, namely 1, 7, 11, 13, 17, 19, 23 and 29. The code stores only these possible products and visits only eligible rows and columns. It processes the labels in blocks, trading repeated row setup for bounded working memory. Large square endpoints use exact integer arithmetic.</p>
+<h3>A run with <span class="m">P = 1,000,037</span> and <span class="m">Q = P + 2</span></h3>
+<div class="twrap"><table><thead><tr><th>Sieve through</th><th>Labels</th><th>Cells</th><th>Balance</th></tr></thead><tbody><tr><td>None</td><td>4,000,153</td><td>53,573,232</td><td>−49,573,079</td></tr><tr><td>5</td><td>1,066,708</td><td>3,495,387</td><td>−2,428,679</td></tr><tr><td>197</td><td>417,813</td><td>420,696</td><td>−2,883</td></tr><tr class="hit"><td><strong>199</strong></td><td><strong>415,706</strong></td><td><strong>415,586</strong></td><td><strong>120</strong></td></tr><tr><td>9,721</td><td>245,551</td><td>100,581</td><td>144,970</td></tr><tr><td>9,973</td><td>244,887</td><td>99,917</td><td>144,970</td></tr></tbody></table></div>
+<p>Here the through-5 shortcut leaves just 3,495,387 cells for the detailed pass. At 199 the sieve removes 2,107 labels and 5,110 cells. The gain of 3,003 takes the balance from −2,883 to 120. The run first becomes exact at 9,721. The last prime through the safe cutoff of 10,000 is 9,973.</p>
+<p>For a long sweep requiring only exact counts, the range program can skip the earlier balances. After sieving through <span class="m">k</span>, it need only strike surviving multiples in prime rows above <span class="m">k</span>, starting at the diagonal or the first multiple in the block, whichever comes later. Each surviving composite is struck once. This is the interval form of the classical Meissel decomposition described by <a href="https://doi.org/10.1215/ijm/1255455259">Lehmer</a>. The extra information from the full ribbon pass is the sequence of lower bounds along the way. The speedup here is measured against rebuilding the table at each cutoff. A speed comparison with a dedicated prime sieve would require a separate benchmark.</p>
+<h2 id="s4">4. Predicting the first useful cutoff</h2>
+<p>For twin roots <span class="m">Q = P + 2</span>, row <span class="m">a</span> has about <span class="m">H/a</span> positions before sieving, apart from rounding and the diagonal. If eligible columns in each surviving row had the same density as the surviving labels, the cell count in that row would be about <span class="m">S<sub>z</sub>/a</span>. Summing gives the <strong>reciprocal-row forecast</strong></p>
+<div class="formula"><span class="term">R(P,z) = <span class="sum">∑<small>2 ≤ a ≤ P<br>P<sup>−</sup>(a) &gt; z</small></span> <span class="frac"><span>1</span><span>a</span></span>,</span> <span class="term">G<sub>z</sub> ≈ S<sub>z</sub> R(P,z).</span></div>
+<p>The forecast stops at the lower root <span class="m">P</span>. The exact count includes the short rows above it as well. The original rule selects the first cutoff with <span class="m">R(P,z) &lt; 1</span>. It estimates where the balance becomes positive, which can be close to the first guarantee of four when the jumps are large.</p>
+<p>Here is an exact way to measure what this approximation misses. Set <span class="m">Δ<sub>z</sub> = G<sub>z</sub>−S<sub>z</sub>R(P,z)</span>. Then</p>
+<div class="formula"><span class="term">B<sub>z</sub> = S<sub>z</sub> (1 − R(P,z)) − Δ<sub>z</sub>.</span></div>
+<p>Unlike the extra-copy remainder <span class="m">E<sub>z</sub></span>, this forecast error can have either sign. At <span class="m">P = 100,151</span> and <span class="m">z = 79</span>, the reciprocal sum is about 0.99648346. With 49,886 surviving labels the estimated balance is about +175. The actual 49,914 cells give a balance of −28. A discrepancy of about 203 cells, only 0.41% of the cell count, changes the answer. The next prime, 83, raises the balance to +806.</p>
+<h3>Why the exponent is close to 0.39</h3>
+<p>The size of the cofactor in row <span class="m">a</span> is roughly <span class="m">P<sup>2</sup>/a</span>. As the row changes, so does the proportion of cofactors surviving the sieve. The density model that accounts for this change gives two nearby exponents for cutoffs of the form <span class="m">P<sup>θ</sup></span>.</p>
+<div class="twrap"><table><thead><tr><th>Quantity modeled</th><th>Exponent at the crossing</th></tr></thead><tbody><tr><td>Reciprocal row sum crossing 1</td><td>0.3897349091</td></tr><tr><td>Mean label count minus mean cell count crossing 0</td><td>0.3902675838</td></tr></tbody></table></div>
+<p>The revised rule retains the finite row sum and selects the first prime with <strong><span class="m">R(P,z) &lt; 0.998023226521878</span></strong>. This preserves the jumps at individual primes. The constant comes from the density calculation in the appendix. Both rules forecast the first useful cutoff. The last duplicate still has to be located separately, and the guarantee still comes from counting.</p>
+<div class="twrap"><table><thead><tr><th>Lower twin root <span class="m">P</span></th><th>Original forecast</th><th>Revised forecast</th><th>Observed <span class="m">z<sub>4</sub></span></th></tr></thead><tbody><tr><td>100,151</td><td>79</td><td>79</td><td>83</td></tr><tr><td>1,000,037</td><td>199</td><td>199</td><td>199</td></tr><tr><td>1,000,000,007</td><td>3,187</td><td>3,217</td><td>3,217</td></tr><tr><td>10,000,000,277</td><td>7,823</td><td>7,919</td><td>7,907</td></tr><tr><td>100,000,000,817</td><td>19,309</td><td>19,541</td><td>19,531</td></tr></tbody></table></div>
+<p>These examples illustrate the scale of the crossing. To assess accuracy, the following counts use consecutive twin pairs.</p>
+<div class="twrap"><table><thead><tr><th>Lower roots sampled</th><th>Pairs</th><th>Observed cutoffs</th><th>Original matches</th><th>Revised matches</th></tr></thead><tbody><tr><td>100,000 to below 110,000</td><td>96</td><td>79, 83</td><td>76</td><td>81</td></tr><tr><td>1,000,000 to below 1,015,000</td><td>119</td><td>199, 211</td><td>101</td><td>97</td></tr><tr><td>Next 64 twin pairs after 10,000,139</td><td>64</td><td>521</td><td>0</td><td>64</td></tr></tbody></table></div>
+<p>For the three steps 79 to 83, 199 to 211 and 509 to 521, the scatter of the balance at the lower cutoff was about 11% of the average jump to the next prime, after removing a linear trend with the root. That is a measure of variation in the balance. The chance of missing a cutoff also depends on where the forecast lies within the step. In the first two samples, examined retrospectively, the revised rule missed 17 of 34 cases within 2.5% of either edge of the reciprocal step, and none of 47 cases more than 25% from both edges. These are descriptive results for those samples.</p>
+<h2 id="s5">5. Using a forecast to shorten a large run</h2>
+<p>At <span class="m">P = 100,000,000,817</span>, the revised rule chose 19,541. At the preceding prime 19,531 the reciprocal sum was about 0.99802507, just 2.5% of one step above the comparison value. Both candidates were recorded privately before examining results, with 19,541 as the primary prediction.</p>
+<p>The band program counted the table from 19,000 through 20,000 in 50 blocks of integer labels. It first sieved to the lower cutoff, then tracked which surviving products would be removed by a prime in the band. The saved totals give the following results for the whole interval.</p>
+<div class="twrap"><table><thead><tr><th>Through</th><th>Labels</th><th>Cells</th><th>Balance</th></tr></thead><tbody><tr><td>19,507</td><td>22,719,741,285</td><td>22,721,125,045</td><td>−1,383,760</td></tr><tr class="hit"><td><strong>19,531</strong></td><td><strong>22,718,578,396</strong></td><td><strong>22,718,284,722</strong></td><td><strong>293,674</strong></td></tr><tr><td>19,541</td><td>22,717,415,864</td><td>22,715,444,421</td><td>1,971,443</td></tr></tbody></table></div>
+<p>The step at 19,531 removes 1,162,889 labels and 2,840,323 cells, gaining 1,677,434. Since 19,507 and 19,531 are consecutive primes and the balance never decreases, <strong>19,531 is the first whole-interval cutoff guaranteeing four</strong>. The primary forecast was one prime late. The alternative was exact. The count of 293,674 is a guaranteed minimum. The band calculation leaves the exact prime count undetermined.</p>
+<p><strong>Practical rule.</strong> Start below the predicted crossing. If the initial balance is already four or more, extend the scan downward to locate the first success. Otherwise stop at the first successful prime or extend upward if the band ends too soon.</p>
+<p><strong>An extra use for saved blocks.</strong> For disjoint consecutive pieces covering <span class="m">I</span>, add their individual guarantees. A negative balance in one piece need not cancel a positive guarantee elsewhere. At 19,507 two of the 50 blocks already guarantee a combined 13,131 primes. The whole-interval balance there is negative. This stronger bound answers a different question from the first crossing of the undivided ribbon.</p>
+<p>The forecast earns its keep by narrowing the computation. The integer counts certify the result for the interval examined. Proving the same success for every pair of consecutive prime roots would require a bound valid even for exceptional intervals.</p>
+<h2 id="s6">Appendix. The comparison constant</h2>
+<p>For readers who want to reproduce the density calculation, let <span class="m">ω(t)</span> be <a href="https://mathworld.wolfram.com/BuchstabFunction.html">Buchstab's function</a>, with <span class="m">ω(t) = 0</span> for <span class="m">t &lt; 1</span>, <span class="m">tω(t) = 1</span> on <span class="m">[1,2]</span> and <span class="m">(tω(t))' = ω(t−1)</span> for <span class="m">t &gt; 2</span>. Put <span class="m">u = 2/θ</span>. The model curves near <span class="m">θ = 0.39</span> are</p>
+<div class="formula"><span class="term">F(θ) = ∫<sub>1</sub><sup>1/θ</sup> ω(t) dt</span> <span class="term">= (1 + 1/θ) ω(1 + 1/θ) − 1,</span></div>
+<div class="formula"><span class="term">D(θ) = u [ω(u) − ∫<sub>1</sub><sup>u/2</sup> ω(t) ω(u − t) dt].</span></div>
+<p>The first curve models the reciprocal sum. In the second, the first term inside the brackets counts labels by density. The integral combines the densities of the two factors, stopping at the diagonal to count each pair once. The balance is expressed in units of <span class="m">H/log(P<sup>2</sup>)</span>. Solving <span class="m">F(α) = 1</span> and <span class="m">D(β) = 0</span> numerically gives the two exponents in Section 4. Evaluating <span class="m">F(β)</span> gives the revised comparison constant. The finite counting algorithm uses none of these approximations.</p>
+<h2 id="s7">Scripts and reproducible examples</h2>
+<p>Three programs count primes or certify lower bounds. The other two check the forecasts in Section 4 and the large calculation in Section 5. Click on a filename to download its source.</p>
+<p>These are JavaScript files for Node.js. They need no additional packages.</p>
+<h3>Counting primes</h3>
+<section class="program">
+<h4><a href="code/ribbon_fast.cjs" download>ribbon_fast.cjs</a> <span>One interval</span></h4>
+<p>Reproduce the opening example. The first command reports the first guarantee of four and the first exact count. The second evaluates the original reciprocal-row forecast alone.</p>
+<pre>node ribbon_fast.cjs 29 31
+note ribbon_fast.cjs 100151 100153 --predict</pre>
+<p>Use <code>--csv profile.csv</code> to save every cutoff to a new file. Use <code>--through 5</code> on the first example to stop at a lower bound of 14. Omit that option for the complete calculation.</p>
+</section>
+<section class="program">
+<h4><a href="code/ribbon_band.cjs" download>ribbon_band.cjs</a> <span>A band of cutoffs</span></h4>
+<p>Check a forecast without computing every earlier cutoff. Here the balance rises from −2,883 at 197 to +120 at 199. Those consecutive prime steps bracket the first success.</p>
+<pre>note ribbon_band.cjs 1000037 1000039 --from 193 --through 211 --all</pre>
+<p>For long runs, add <code>--state run.jsonl</code> to save progress after each block. Repeat the same command to resume. The single-interval and band programs include the endpoint squares by default. Use <code>--open</code> to exclude them.</p>
+</section>
+<section class="program">
+<h4><a href="code/ribbon_range.cjs" download>ribbon_range.cjs</a> <span>Consecutive prime roots</span></h4>
+<p>Count primes strictly between each successive pair of prime squares. The four intervals from 29 through 43 contain 16, 57, 44 and 20 primes, respectively. Add <code>--profile</code> as shown to record the cutoffs as well.</p>
+<pre>note ribbon_range.cjs --start 29 --end 43 --profile --out example.csv</pre>
+</section>
+<h3>Checking the evidence</h3>
+<section class="program">
+<h4><a href="code/ribbon_scatter.cjs" download>ribbon_scatter.cjs</a> <span>Forecast accuracy</span></h4>
+<p>Compare forecasts with observed cutoffs for the 279 twin pairs in Section 4. The first command uses the two sample files below. The second recomputes the two exponents and the revised comparison constant. The third examines the close calls near the two largest roots.</p>
+<pre>note ribbon_scatter.cjs
+note ribbon_scatter.cjs --constants
+note ribbon_scatter.cjs --near-tie</pre>
+<p>The samples are <a href="data/twin_window_crossovers.csv" download>twin_window_crossovers.csv</a> and <a href="data/ribbon_64_twins_10m.csv" download>ribbon_64_twins_10m.csv</a>. Add <code>--recount</code> to the first command for a slower check that recomputes the balances. The <a href="notes/ribbon_buchstab_v3.md" download>forecasting note</a> gives the derivation.</p>
+</section>
+<section class="program">
+<h4><a href="code/ribbon_check11.cjs" download>ribbon_check11.cjs</a> <span>The 50-block calculation</span></h4>
+<p>Read the saved counters in <a href="data/check11.jsonl" download>check11.jsonl</a> for <span class="m">P = 100,000,000,817</span>. The first command verifies the crossing at 19,531 and the subdivision result at 19,507. The second lists the contribution of each block. Both use the completed journal, so the large sieve run need not be repeated.</p>
+<pre>note ribbon_check11.cjs
+note ribbon_check11.cjs --blocks</pre>
+</section>
+<p>For a quick installation check, each of the three counting programs accepts <code>--self-test</code>.</p>
+<footer><a href="#top">Return to the top</a> &nbsp; · &nbsp; Page built with GPT Astra &nbsp; · &nbsp; Michael M. Ross</footer></main>
+<script>
+function diagram(z,n) {
+  const numbers=Array.from({length:25},(_,i)=>25+i);
+  const live=x=>!(z>=2&&x%2===0 || z>=3&&x%3===0);
+  const button=(x,name)=>'<button type="button" data-n="'+x+'" class="tile '+(live(x)?'live':'off')+(n===x?' picked':'')+'" aria-pressed="'+(x===n)+'" aria-label="'+name+(live(x)?', present':', removed')+'">'+x+'</button>';
+  const pairs=[],hits=[];
+  let grid='<span class="corner">a ∖ b</span>';
+  for(let b=5;b<=24;b++) grid+='<span class="axis">'+b+'</span>';
+  for(let a=2;a<=7;a++){
+    grid+='<span class="axis">'+a+'</span>';
+    for(let b=5;b<=24;b++){
+      const x=a*b;
+      if(a>b||x<25||x>49){grid+='<span></span>';continue;}
+      pairs.push(x);
+      if(x===n)hits.push(a+' × '+b);
+      grid+=button(x,a+' times '+b+' equals '+x);
     }
-    </script>
-    
-    <style>
-        body { 
-            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; 
-            line-height: 1.6; 
-            color: #333; 
-            margin: 0;
-            padding: 0;
-            background-image: url('me.jpg');
-            background-size: cover;
-            background-position: center;
-            background-attachment: fixed;
-            background-repeat: no-repeat;
-        }
-
-        .main-container {
-            max-width: 800px; 
-            margin: 40px auto; 
-            padding: 30px;
-            background: rgba(255, 255, 255, 0.92);
-            border-radius: 12px;
-            box-shadow: 0 4px 15px rgba(0,0,0,0.2);
-        }
-
-        h1 { border-bottom: 2px solid #467886; padding-bottom: 10px; margin-bottom: 12px; color: #2c3e50; }
-        h2 { 
-			font-size: 1.2rem; 
-			margin-top: 0; /* <-- Add this to override the browser default */
-			margin-bottom: 5px; 
-		}
-        .pub-item { margin-bottom: 22px; list-style: none; padding-left: 0; }
-        .inline-note {
-			margin: 0; 
-			font-style: italic;
-    		line-height: normal;
-        }
-        .inline-link {
-            font-style: italic;
-            font-weight: normal;
-        }
-        .links { margin-top: 5px; font-size: 0.9rem; }
-        a { color: #467886; text-decoration: none; font-weight: bold; }
-        a:hover { text-decoration: underline; }
-        .meta-links { background: #f8f9fa; padding: 6px 10px; line-height: 1.3; border-radius: 8px; margin-bottom: 10px; }
-        .repo-links { background: #ffffff; padding: 10px 15px; border: 1px solid #eee; border-radius: 8px; margin-bottom: 40px; font-size: 0.9rem; }
-        .file-link { color: #666; font-weight: normal; margin-left: 15px; }
-        .companion-notes {
-            font-size: 10pt;
-            font-weight: 700;
-            margin-top: 8px;
-            margin-left: 15px;
-            line-height: 1.45;
-        }
-        .companion-notes a {
-            display: block;
-            font-weight: 600;
-        }
-
-        .program-title {
-            font-size: 1.5rem;
-            font-weight: 700;
-            color: #2c3e50;
-            margin-top: 35px;
-            margin-bottom: 4px;
-            padding-top: 20px;
-            border-top: 1px solid #ccc;
-        }
-        /* First program heading sits directly under the profiles bar: no rule, tight gap */
-        .meta-links + .program-title {
-            margin-top: 12px;
-            padding-top: 0;
-            border-top: none;
-        }
-        .program-blurb {
-            font-style: italic;
-            color: #666;
-            margin-top: 0;
-            margin-bottom: 25px;
-            font-size: 0.95rem;
-        }
-		.category-label {
-			font-size: 0.85rem;
-			font-weight: 700;
-			color: #467886;
-			text-transform: uppercase;
-			letter-spacing: 0.08em;
-			margin-top: 25px;
-			margin-bottom: 0; /* <-- Reduced from 12px */
+  }
+  const S=numbers.filter(live).length,G=pairs.filter(live).length;
+  const p=[2,3,5,7].find(p=>n%p===0);
+  let detail=hits.length?hits.join(' = '):'a prime with no cells';
+  if(!hits.length) detail+='.'; 
+  else {
+    let cnt=hits.length,step=p<=z?' removed ':' removes ';
+    detail+='. The step at '+p+step+'one label and '+(cnt===1?'one cell':cnt+' cells')+'. The gain is '+(cnt-1)+'.';
+    if(p>3) detail+=' This step lies beyond the cube-root cutoff.';
+  }
+  const narrative=z===0?'Every factor pair is present.':z===2?'The even labels and all their cells have disappeared.':'Only the cells for 25, 35 and 49 remain.';
+  return '<div class="switch" role="group" aria-label="Sieve through">'+
+      [0,2,3].map(v=>'<button type="button" data-z="'+v+'" aria-pressed="'+(v===z)+'">'+(v?'Through '+v:'No sieve')+'</button>').join('')+
+      '</div><div class="readout" aria-live="polite"><div class="nums"><b>'+S+'</b> labels − <b>'+G+'</b> cells = <strong>'+(S-G<0?'−'+(G-S):S-G)+'</strong></div><div>'+narrative+'</div></div>'+
+      '<h4>Integer labels</h4><div class="labels">'+numbers.map(x=>button(x,'Label '+x)).join('')+'</div>'+
+      '<h4>Multiplication table <small>Rows a, columns b</small></h4><div class="scroll"><div class="grid">'+grid+'</div></div>'+
+      '<div class="key"><span>Surviving</span><span>Removed</span><span>Selected</span></div>'+
+      '<div class="detail" role="status"><b>'+n+'</b> is '+detail+'</div>';
 }
-        .role {
-            font-size: 0.9rem;
-            color: #555;
-            font-style: italic;
-            margin: 4px 0 6px 0;
-        }
-		
-		.role i {
-			font-style: normal;
-}
-        
-        /* Featured Blocks */
-        .featured {
-            background: #f4f8f9;
-            padding: 16px 18px;
-            border-left: 4px solid #467886;
-            border-radius: 4px;
-            margin-bottom: 0px;
-        }
-        .featured h2 { color: #2c3e50; }
-        
-        /* Snaps adjacent featured items together seamlessly */
-        .pub-item.featured + .pub-item.featured {
-            margin-top: -22px; 
-            border-top-left-radius: 0;
-        }
-        /* Squares off the bottom of the top item so the border is perfectly straight */
-        .pub-item.featured:has(+ .pub-item.featured) {
-            border-bottom-left-radius: 0;
-        }
-
-        ul.section-list { padding-left: 0; margin-top: 0; }
-		
-		footer {
-			font-size: 12px;
-			border-top: 1px solid #ccc;
-			padding-top: 18px;
-			margin-top: 32px;
-		}
-    </style>
-</head>
-<body>
-
-    <div class="main-container">
-        <h1>Michael M. Ross | Recent Publications</h1>
-
-        <div class="meta-links">
-            <strong>Profiles:</strong> 
-            <a href="https://www.linkedin.com/in/michaelmross/">LinkedIn</a> | 
-            <a href="https://www.quora.com/profile/Michael-Mark-Ross">Quora</a> | 
-            <a href="https://michaelmarkross.substack.com/">Substack</a> | 
-            <a href="https://orcid.org/0009-0001-3428-5337">ORCID</a> | 
-            <a href="https://github.com/michaelmross">GitHub</a> | 
-            <a href="https://scholar.google.com/citations?user=DV3pqqgAAAAJ&amp;hl=en">Google Scholar</a> |
-            <a href="https://patents.google.com/patent/US12591588B2">U.S. Patent</a> 
-        </div>
-
-		<div class="program-title">Experimental Mathematics</div>
-		<ul class="section-list">
-			<h2>Large Prime Factors of Coprime Sums and Nearby Integers</h2>
-			<p class="role">An unconditional improvement on the largest-prime-factor bound for every coprime sum, replacing the third iterated logarithm in the denominator by the fourth. Establishes explicit leading coefficients of 9/32 generally and 3/8 for consecutive integers, and proves their optimality within the exponent-counting method.</p>
-			<div class="links" style="display: flex; gap: 50px;">
-				<a href="https://zenodo.org/records/25309214">Read the paper</a>
-			</div>	
-		</ul>
-		<ul class="section-list">
-			<h2>Large Prime Factors of Nearby Integers</h2>
-			<p class="role">An unconditional lower bound for the largest prime factor of n(n+1) improves Pasten's 2024 bound by replacing log_3 n with log_4 n in the denominator and establishes an explicit leading coefficient of 3/16. The result extends uniformly to kn(n+k) for gaps 1 ≤ k ≤ n^{1-η}.</p>
-			<div class="links" style="display: flex; gap: 50px;">
-				<a href="https://zenodo.org/records/25305302">Read the paper</a>
-			</div>	
-		</ul>
-		<div class="category-label">Grimm's Conjecture</div>
-		<ul class="section-list">
-			<li class="pub-item featured">
-			<h2>Prime-Stride Incidence Bounds and Grimm's Conjecture</h2>
-			<p class="role">Counting triples along prime strides yields an unconditional improvement from 3 to 7/2 in the logarithmic exponent for Grimm’s conjecture, advancing a bound established in 1975.</p>
-			<div class="links" style="display: flex; gap: 50px;">
-				<a href="https://zenodo.org/records/25248921">Read the paper</a>
-			</div>
-			<li class="pub-item featured">
-			<h2>Minimal Repair of Largest Prime Factors in Grimm's Conjecture</h2>
-			<p class="role">Proves minimal repair of largest prime factors—and hence Grimm's conjecture—for all prime gaps up to 101 at every height. A separate exhaustive computation verifies minimal repair in every prime gap below 10<sup>15</sup>.</p>
-			<div class="links" style="display: flex; gap: 50px;">
-				<a href="https://zenodo.org/records/24700137">Read the paper</a>
-				<a href="https://github.com/michaelmross/grimm-minimal-repair">Repo</a>
-			</div>
-			<li class="pub-item featured">
-			<h2>Minimal Repair of Largest Prime Factors in Short Blocks: A Proof by Algorithm Through Diameter 162</h2>
-			<p class="role">Extends minimal repair—and hence Grimm's conjecture—to all prime gaps up to 164 at every height, using five certified algorithms. The same computation proves OEIS A002071 and A002072 through n = 36.</p>
-			<div class="links" style="display: flex; gap: 50px;">
-				<a href="https://zenodo.org/records/24807960">Read the paper</a>
-				<a href="https://github.com/michaelmross/grimm-minimal-repair/tree/main/shortblock/extension">Repo</a>
-			</div>
-		</li>
-		
-		<div class="category-label">Brocard's Conjecture</div>
-
-		<ul class="section-list">
-		<li class="pub-item featured">
-			<h2>The Fast Ribbon Algorithm: Counting Primes Between Squares</h2>
-			<p class="role">A single pass through a narrow ribbon of the multiplication table yields progressively sharper lower bounds for the number of primes between consecutive prime squares, becoming exact by the cube-root cutoff. A Buchstab-based predictor locates the first cutoff guaranteeing four primes to within one prime step in the largest computation, at roots exceeding 10<sup>11</sup>.</p>
-			<div class="links" style="display: flex; gap: 50px;">
-				<a href="fast_ribbon_algorithm.html">Interactive page and code</a>
-			</div>
-		</li>
-		<li class="pub-item featured">
-			<h2>Brocard Primes: Variance and Correlations</h2>
-			<p class="role">Prime counts between consecutive prime squares follow the negative correlations predicted by the Hardy–Littlewood variance formula, matching the expected decay over lags 1–10 (normalized SD 0.985 vs. 1 predicted, 1.65 independent, 2.84 Cramér). Prerecorded extensions to 664,411 intervals (squares to 10<sup>14</sup>) confirm every prediction, leaving only a possible lag-8 departure as an open observation.</p>
-			<div class="links" style="display: flex; gap: 50px;">
-				<a href="https://zenodo.org/records/25097096">Read the paper</a>
-				<a href="https://github.com/michaelmross/Brocard">Repo</a>
-			</div>
-		</li>
-		<li class="pub-item featured">
-			<h2>An Algorithmic Account of Prime Populations Between Prime Squares</h2>
-			<p class="role">Almost all intervals between consecutive prime squares contain at least a fixed positive fraction of the prime count predicted by the prime number theorem, and hence at least four primes. A rolling segmented sieve gives exact counts for 283,146 intervals through 4,000,037<sup>2</sup> ≈ 1.6 x 10<sup>13</sup>. A separate certificate uses overlaps among composite multiples to give lower bounds without locating individual primes.</p>
-			<div class="links" style="display: flex; gap: 50px;">
-				<a href="https://zenodo.org/records/24590276">Read the paper</a>
-				<a href="https://github.com/michaelmross/prime-counting">Repo</a>
-			</div>
-		</li>
-		<li class="pub-item featured">
-			<h2>A Pair-Credit Sieve Bound for Primes and Rough Semiprimes Between <i>P</i><sup>2</sup> and (<i>P</i>+2)<sup>2</sup></h2>
-			<p class="role">By counting pairs of small prime divisors together, the sieve gives a lower bound in every sufficiently large interval P<sup>2</sup>,(P+2)<sup>2</sup>. Primes and weighted semiprimes whose factors both exceed <i>P</i><sup>4/15</sup> together contribute at least 1.33 times the predicted prime count. The paper gives an explicit threshold for the semiprime contribution below which primes alone supply a fixed positive fraction of that count.</p>
-			<div class="links" style="display: flex; gap: 50px;">
-				<a href="https://zenodo.org/records/24657317">Read the paper</a>
-				<a href="https://github.com/michaelmross/pair-weighted-sieve">Repo</a>
-			</div>
-		</li>
-		<li class="pub-item featured">
-			<h2>Survivors of Square-Residue Coverings at <i>p</i> = 419 and <i>p</i> = 881</h2>
-			<p class="role">How many positions must survive sieving if all we know about the starting point is that it is a square divisible by <i>p</i>? At <i>p</i>=419, every allowed choice of residues leaves at least four positions uncovered. At <i>p</i>=881, fixing the residues of 881<sup>2</sup> for primes through 59 guarantees four survivors for every remaining choice. Fixing them through 61 guarantees seven.</p>
-			<div class="links" style="display: flex; gap: 50px;">
-				<a href="https://zenodo.org/records/24657381">Read the paper</a>
-				<a href="https://github.com/michaelmross/pair-weighted-sieve">Repo</a>
-			</div>
-		</li>
-		</ul>
-		
-		<ul class="section-list">
-			<li class="pub-item">
-			<h2>Multiplication Geometry in Square Shells: Finite Coverage, Truncated Legendre Sums, and the Parity Barrier</h2>
-			<p class="role">The multiplication table inside a square shell almost determines its primes: finite overlap geometry gives sharp deterministic coverage, while an exact product cutoff explains much of the apparent parity obstruction.</p>
-			<div class="links" style="display: flex; gap: 50px;">
-				<a href="https://zenodo.org/records/22553217">Read the paper</a>
-				<a href="https://github.com/michaelmross/square-shells">Repo</a>
-			</div>
-		</li>
-
-			<li class="pub-item">
-			<h2>The Multiplication Table Near Perfect Squares: Concentration, Typicality, and the Slow Approach to Ford's Exponent</h2>
-			<p class="role">Exact-integer Monte Carlo to N = 2<sup>1024</sup> and a seam-anchored model of factorizations to N = 2<sup>10<sup>18</sup></sup>. The Erdős–Tenenbaum–Ford constant is the true asymptotic exponent, its corrections live on the log log scale, and it is attained at no height that will ever be computed.</p>
-			<div class="links" style="display: flex; gap: 50px;">
-				<a href="https://zenodo.org/records/23483059">Read the paper</a>
-				<a href="https://github.com/michaelmross/multiplication-table">Repo</a>
-			</div>
-		</li>
-		</ul>
-
-		<div class="category-label">Certification Tool</div>
-        <ul class="section-list">
-			<li class="pub-item">
-                <h2>A Tool for Certifying Exponent Thresholds as Exact Linear-Programming Facets</h2>
-                <p class="role">Turns a published threshold into an executable object and certifies it as the exact facet of a declared linear system.</p>
-				<div class="links" style="display: flex; gap: 50px;">
-					<a href="https://github.com/michaelmross/exponent-certificates">Get from Github</a>
-					<a href="https://zenodo.org/records/21986256">About the Tool</a>
-				</div>
-			</li>
-		</ul>
-		<div class="category-label">Fermat–Hall Census</div>
-		<ul class="section-list">
-		<li class="pub-item featured">
-			<h2>Audited Censuses of Two Generalized Fermat Families: Coverage Ledgers and Large Datasets</h2>
-			<p class="role">Exhaustive, machine-auditable censuses of two generalized Fermat families — exactly the seven known coprime solutions to 10<sup>16</sup>, and none among 193,776 solutions to 10<sup>30</sup> — with descent-based closure audits and two disclosed defects.</p>
-			<div class="links" style="display: flex; gap: 50px;">
-				<a href="https://zenodo.org/records/21584509">Read the paper</a>
-				<a href="https://github.com/michaelmross/fermat-hall-census">Repo</a>
-			</div>
-		</li>
-		<li class="pub-item featured">
-			<h2>Coprimality Density and the Proper-Solution Deficit in the Generalized Fermat Family {2,&nbsp;3,&nbsp;m}</h2>
-			<p class="role">A closed-form, per-anchor coprimality density and an unconditional 2-descent census of 670 Mordell classes, proving part of the proper-solution deficit dead and locating the remainder on positive-rank curves.</p>
-			<div class="links" style="display: flex; gap: 50px;">
-				<a href="https://zenodo.org/records/21584627">Read the paper</a>
-				<a href="https://github.com/michaelmross/fermat-hall-census">Repo</a>
-			</div>
-		</li>
-		<li class="pub-item featured">
-			<h2>The Hall Near-Miss Census to 10<sup>11</sup>: Exact Families, a Depleted Residual Population, and a Preregistered Scaling Test</h2>
-			<p class="role">Ninety billion cubes and their nearest squares resolved into exact parametrized families and a residual population depleted for the second consecutive preregistered decade — real depletion, arriving shallower than the registered law.</p>
-			<div class="links" style="display: flex; gap: 50px;">
-				<a href="https://zenodo.org/records/21584727">Read the paper</a>
-				<a href="https://github.com/michaelmross/fermat-hall-census">Repo</a>
-			</div>
-		</li>
-		</ul>
-
-		<div class="category-label">Algebraic Geometry</div>
-		<ul class="section-list">
-			<li class="pub-item">
-			<h2>The Jacobian Conjecture Counterexample: Cubic Corollary and Uniqueness of j=1</h2>
-			<p class="role">Two notes on the Jacobian conjecture counterexample of Levent Alpöge (with Claude Fable 5), analyzed through the construction described in Terence Tao's <a class="inline-link" href="https://terrytao.wordpress.com/2026/07/21/a-digestion-of-the-jacobian-conjecture-counterexample"> digestion of the counterexample</a>.</p>
-			<div class="links">
-				<a href="https://github.com/michaelmross/jacobian">View on Github</a>
-			</div>
-		</li>
-		</ul>
-
-		<div class="category-label">Iterated Absolute Differences</div>
-        <ul class="section-list">
-            <li class="pub-item">
-                <h2>Empirical Structure of the Gilbreath Decay Constants</h2>
-                <p class="role">Exact values of c₄–c₆ and a binary digit-sum decay law for the Gilbreath constants of Chase, Hunter & Tao (arXiv:2607.08712), with Monte Carlo evidence that the growth threshold is exponential rather than linear.</p>
-                <div class="links" style="display: flex; gap: 50px;">
-                    <a href="https://zenodo.org/records/21326026">Read the paper</a>
-                    <a href="https://github.com/michaelmross/Gilbreath">Repo</a>
-                </div>
-                <p class="inline-note">BTW <a class="inline-link" href="https://michaelmross.github.io/gilbreath-parity-note.html">Is Gilbreath’s conjecture garden-variety numerology?</a></p>
-            </li>
-        </ul>
-
-        <div class="category-label">Semiprimes</div>
-        <ul class="section-list">
-		<li class="pub-item">
-                <h2>The Semiprimorial Triad: First Prime Offsets, First Semiprime Offsets, and Semiprimes at +1</h2>
-                <p class="role">Semiprimorials exhibit a striking triad of additive phenomena: the first prime shift and first semiprime shift appear always to be prime, while the fixed shift Q_n+1 appears semiprime infinitely often.</p>
-                <div class="links" style="display: flex; gap: 50px;">
-                    <a href="https://zenodo.org/records/24794392">Read the paper</a>
-                    <a href="https://github.com/michaelmross/semiprimes/tree/main/semiprimorial">Repo</a>
-                </div>
-        </li>
-		<li class="pub-item">
-                <h2>One-Step Fermat Factorization and Goldbach Representations with Almost-Equal Summands in Square-Centered Intervals</h2>
-                <p class="role">In [4n²−n, 4n²+n], one-step Fermat factorizations correspond exactly to Goldbach representations with nearly equal summands. For almost all <i>n</i>, the counts in both halves are asymptotic to their predicted values. Through 10<sup>8</sup>, the last interval with no such semiprime occurs at <i>n</i>=1,884,296.</p>
-                <div class="links" style="display: flex; gap: 50px;">
-                    <a href="https://zenodo.org/records/24727262">Read the paper</a>
-                    <a href="https://github.com/michaelmross/semiprimes/tree/main/4n">Repo</a>
-                </div>
-            </li>
-            <li class="pub-item featured">
-                <h2>Exceptional Sets for Semiprimes in Quadratic Intervals</h2>
-                <p class="role">This note proves three exceptional-set theorems for semiprimes in the intervals (n², (n+1)²) by applying the computational investigation of the companion papers to the analytic findings of Matomäki–Teräväinen and Gafni–Tao.</p>
-                <div class="links" style="display: flex; gap: 50px;">
-                    <a href="https://zenodo.org/records/23021267">Read the paper</a>
-                    <a href="https://github.com/michaelmross/semiprimes/tree/main/gt">Repo</a>
-                </div>
-            </li>
-            <li class="pub-item featured">
-                <h2>Exact Semiprimes in Short Intervals: Prime Supply, Factor-Pair Multiplicity, and the Parity Barrier</h2>
-                <p class="role">A 10<sup>11</sup>-term computation showing semiprimes are far denser and more evenly spaced than the √x scale would require, reframing "a semiprime between every pair of squares" as a parity problem rather than a Legendre one.</p>
-                <div class="links" style="display: flex; gap: 50px;">
-                    <a href="https://zenodo.org/records/23021154">Read the paper</a>
-                    <a href="https://github.com/michaelmross/semiprimes">Repo</a>
-                </div>
-            </li>
-            <li class="pub-item featured">
-                <h2>Semiprimes 2p and 3p in Quadratic Intervals: A Legendre-Class Persistence Problem</h2>
-                <p class="role">Computational and structural verification that every J<sub>n</sub><sup>(k)</sup> for k &isin; {2,&nbsp;3} contains a semiprime of the form 2p or 3p; verified through n = 10<sup>7</sup> with zero failures, framed via a Cram&eacute;r-gap parsimony argument.</p>
-                <div class="links" style="display: flex; gap: 50px;">
-                    <a href="https://zenodo.org/records/23020950">Read the paper</a>
-                    <a href="https://github.com/michaelmross/semiprimes/tree/main/kp">Repo</a>
-                </div>
-            </li>
-        </ul>
-        
-        <div class="category-label">Erdős #1100</div>
-        <ul class="section-list">
-			<li class="pub-item">
-                <h2>An Unconditional Golden-Ratio Lower Bound for Coprime Adjacent Divisors of Squarefree Integers</h2>
-                <p class="role">An unconditional proof that the maximum number of coprime adjacent divisor pairs of a squarefree integer with k prime factors grows at least like φ^k/√k, improving the Erdős–Simonovits lower bound (√2 + o(1))^k.</p>
-				<div class="links" style="display: flex; gap: 25px;">
-					<a href="https://zenodo.org/records/21790847">Read the paper</a>
-					<a class="inline-link" href="notes_on_the_proof.html">Notes on the proof</a>
-					<a class="inline-link" href="within_layer_companion.html">Visual companion</a>
-				</div>
-            </li>
-            <li class="inline-note" style="list-style: none;">Supersedes...</li>
-            <li class="pub-item">
-                <h2>A Reduction of the Squarefree Coprime Adjacent Divisor Problem and a Conditional Golden-Ratio Lower Bound</h2>
-                <p class="role">A balanced-split identity and Fibonacci layer reduction for Erdős #1100, giving a conditional golden-ratio lower bound g_sf(k) ≥ (φ + o(1))^k that improves the Erdős–Simonovits floor of √2.</p>
-                <div class="links" style="display: flex; gap: 50px;">
-                    <a href="https://zenodo.org/records/20769000">Read the paper</a>
-                    <a href="https://github.com/michaelmross/Erdos/tree/main/1100">Repo</a>
-                </div>
-                <div class="companion-notes">
-                    <div>Companion notes:</div>
-                    <a href="https://zenodo.org/records/20767146">A Squarefree Upper Bound for Coprime Adjacent Divisors</a>
-                    <a href="https://zenodo.org/records/20805068">From Tight-Band Weights to Primes</a>
-                    <a href="https://doi.org/10.5281/zenodo.20767118">A Within-Layer Adjacency Lemma</a>
-                    <a href="https://zenodo.org/records/21000026">Concentration of Within-Layer Adjacencies</a>
-                </div>
-            </li>
-        </ul>
-
-        <div class="category-label">Quadratic Primes</div>
-        <ul class="section-list">
-            <li class="pub-item featured">
-                <h2>Proximate-Prime Quadratics: Forced Local Obstruction and a Conditioned Null Model</h2>
-                <p class="role">Quadratics through four consecutive primes with gaps in arithmetic progression are prime-rich because four prime values prohibit roots in four residue classes modulo every prime. A conditioned random quadratic reproduces their nonresidue distribution to 10<sup>10</sup>, and Bateman–Horn gives their density to 1% per curve. However, the construction misses the best curves in every range.</p>
-                <div class="links" style="display: flex; gap: 50px;">
-                    <a href="https://zenodo.org/records/22756768">Read the paper</a>
-                    <a href="https://github.com/michaelmross/PPPs">Repo</a>
-                </div>
-            </li>
-            <li class="pub-item featured">
-                <h2>Stacked Prime-Rich Quadratics and the Covering of Square Intervals</h2>
-                <p class="role">Stacking prime-rich quadratics covers the square intervals up to <i>M</i> with <i>K</i>(<i>M</i>) &asymp; 2(log&nbsp;<i>M</i>)<sup>2</sup>/<i>C&#772;</i> curves when the stack&rsquo;s constants are spread over many band-widths &mdash; and the dependence when they aren&rsquo;t is the pair singular series at the landing offset, predicted pair by pair with no free parameter. No finite stack covers every band.</p>
-                <div class="links" style="display: flex; gap: 50px;">
-                    <a href="https://zenodo.org/records/22776466">Read the paper</a>
-                    <a href="https://github.com/michaelmross/PPPs">Repo</a>
-                </div>
-            </li>
-        </ul>
-
-        <div class="program-title">The J<sub>n</sub> Analytic Program</div>
-        <div class="program-blurb">Primes in the quadratic interval J<sub>n</sub> = [4n²−n, 4n²+n] and Legendre's conjecture.</div>
-        
-        <div class="category-label">Main Results</div>
-        <ul class="section-list">
-		
-			<li class="pub-item">
-                <h2>An Explicit Semiprime-Tail Bound in Square-Root Intervals and a One-Hypothesis Reduction for Primes in [4n²−n, 4n²+n]</h2>
-                <p class="role">An unconditional bound is proved for the semiprime tail by pushing the linear sieve to the Fouvry–Iwaniec level x^{5/8} against prime moduli exceeding x^{1/2}. Reduces the existence of primes in [4n²−n, 4n²+n] to a single medium-range Buchstab lower bound at any cutoff beyond (2n)^{0.9393}.</p>
-                <div class="links" style="display: flex; gap: 50px;">
-                    <a href="https://zenodo.org/records/22782458">Read the paper</a>
-                    <a href="https://github.com/michaelmross/Legendre/tree/main/Jn-tail">Repo</a>
-                </div>
-            </li>
-
-			<li class="pub-item" style="margin-left: 25px;">
-				<h2>Triprime Contributions and Signed Remainders in Square-Root Intervals</h2>
-				<p class="role">Proves an unconditional one-sided cancellation for rough triprime contributions in square-root intervals, together with explicit remainder reductions and uniform variance bounds. Isolates the sharp signed comparison that remains open in the program to prove H(ϑ), the rough-number hypothesis underlying the companion prime-existence reduction.</p>
-				<div class="links" style="display: flex; gap: 50px;">
-					<a href="https://zenodo.org/records/23421684">Read the paper</a>
-					<a href="https://github.com/michaelmross/h_theta">Repo</a>
-				</div>
-			</li>
-
-			<li class="pub-item">
-                <h2>Factor Rays and the Self-Conjugate Parabola: Deterministic Coverage Geometry in Square Intervals</h2>
-                <p class="role">Geometric coverage analysis of factor rays and the parabola n=k<sup>2</sup> in the square-interval setting.</p>
-                <div class="links" style="display: flex; gap: 50px;">
-                    <a href="https://zenodo.org/records/22712952">Read the paper</a>
-                    <a href="https://github.com/michaelmross/Legendre/tree/main/geometry">Repo</a>
-                </div>
-            </li>
-			
-			<li class="pub-item">
-                <h2>Rough and Smooth Numbers in Square-Centered Intervals: First-Order Structure and Second-Order Genericity</h2>
-                <p class="role">Places J<sub>n</sub> at the high-threshold endpoint of the rough-numbers-in-short-interval spectrum, where roughness and primality coincide — yet is invisible to the second-order statistics of the prime count.</p>
-                <div class="links" style="display: flex; gap: 50px;">
-                    <a href="https://zenodo.org/records/23286636">Read the paper</a>
-                    <a href="https://github.com/michaelmross/Legendre/tree/main/rough-smooth">Repo</a>
-                </div>
-            </li>
-        </ul>
-
-        <div class="category-label">Extensions</div>
-        <ul class="section-list">
-				<li class="pub-item">
-					<h2>Primes in Square Intervals: A Structural Audit of the Square-Centered Dispersion Route</h2>
-					<p class="role">A structural audit of the square-centered dispersion method shows exactly where the perfect-square geometry survives—and where the analytic route loses traction. The obstruction is not the absence of structure, but the form in which that structure reaches the second-level exponential sum.</p>
-					<div class="links">
-						<a href="https://zenodo.org/records/23288274">Read the paper</a>
-					</div>
-				</li>
-
-            <li class="pub-item">
-                <h2>A Modified Legendre Product for Primes in Consecutive Square Intervals</h2>
-                <p class="role">A modified Legendre product for primes in consecutive square intervals: a two-term Mertens-type expansion predicts the mean count ratio out-of-sample to 1.8×10⁻⁵ at n = 10⁹, and an exhaustive census locates the last pointwise violation of the mean-level upper bound at n = 77,433.</p>
-                <div class="links" style="display: flex; gap: 50px;">
-                    <a href="https://zenodo.org/records/23290169">Read the paper</a>
-                    <a href="https://github.com/michaelmross/Legendre/tree/main/sieve">Repo</a>
-                </div>
-            </li>
-          
-            <li class="pub-item">
-                <h2>Empirical Diagnostics for the Shadow-Sieve Model in Square-Centered Intervals</h2>
-                <p class="role">A computational study of a shadow-sieve framework for primes in the quadratic intervals J<sub>n</sub> = [4n<sup>2</sup> - n, 4n<sup>2</sup> + n], in which π(J<sub>n</sub>​) is expressed exactly as the difference between B-rough survivors and composites caught by a bilinear "shadow" map. </p>
-                <div class="links" style="display: flex; gap: 50px;">
-                    <a href="https://zenodo.org/records/23299357">Read the paper</a>
-                    <a href="https://github.com/michaelmross/Legendre/tree/main/shadow">Repo</a>
-                </div>
-            </li>
-        </ul>
-
-        <div class="program-title">The Primorial Goldbach Program</div>
-        <div class="program-blurb">An investigation into binary Goldbach representations for primorials &mdash; empirical findings and analytical limits.</div>
-
-        <ul class="section-list">
-            <li class="pub-item">
-                <h2>Two-Sided Fortunate Numbers and Goldbach Amplification for Primorial Multiples</h2>
-                <p class="role">Prime complements of primorial multiples up to 7,482 digits arrive as an exponential model predicts—except over a range corresponding roughly to 4,182–6,355-digit primorials, where they arrive about 6% too soon.</p>
-                <div class="links" style="display: flex; gap: 50px;">
-                    <a href="https://zenodo.org/records/22018781">Read the paper</a>
-                    <a href="https://github.com/michaelmross/fortunate-numbers">Repo</a>
-                </div>
-            </li>
-
-            <li class="pub-item">
-                <h2>Sifted Symmetry and Sieve Structures of Primorial Goldbach Complements</h2>
-                <p class="role">Shows that primorial Goldbach representations with a summand below p<sub>k+1</sub><sup>2</sup> ≍ (log N)<sup>2</sup> correspond exactly to primes in an interval below N, while divisor-sum sieve tests below p<sub>k+1</sub> are constant on the complements.</p>
-                <div class="links" style="display: flex; gap: 50px;">
-                    <a href="https://zenodo.org/records/23026131">Read the paper</a>
-                    <a href="https://github.com/michaelmross/goldbach-primorials">Repo</a>
-                </div>
-            </li>
-        </ul>
-
-        <div class="program-title">The Collatz Program</div>
-        <div class="program-blurb">Two complementary studies of generalized Collatz dynamics: how loops form, how exponent spikes are organized, and why local modular tests cannot settle cycle existence.</div>
-
-        <ul class="section-list">
-            <li class="pub-item">
-                <h2>Loop Structure of Collatz-Type Functions 3x+n: A Conjugacy Theorem and Powers of Three</h2>
-                <p class="role">Shows how prescribed exponent patterns become loops across the 3x+n family, and proves that every 3x+3<sup>k</sup> orbit eventually reduces to a rescaled 3x+1 orbit.</p>
-                <div class="links" style="display: flex; gap: 50px;">
-                    <a href="https://zenodo.org/records/22182478">Read the paper</a>
-                    <a href="https://github.com/michaelmross/Collatz">Repo</a>
-                </div>
-            </li>
-
-            <li class="pub-item">
-                <h2>Spike Structures and 2-adic Transition Laws in the Accelerated Collatz Map</h2>
-                <p class="role">Builds a 2-adic and modulo-24 model of accelerated Collatz spikes, proving that every finite exponent pattern is locally realizable and that finite residue quotients alone cannot exclude cycles.</p>
-                <div class="links" style="display: flex; gap: 25px;">
-                    <a href="https://zenodo.org/records/22181823">Read the paper</a>
-                    <a href="https://github.com/michaelmross/Collatz">Repo</a>
-					<a class="inline-link" href="residue-graph.html">Interactive companion</a>
-                </div>
-            </li>
-        </ul>
-		
-        <div class="program-title">Statistical Arbitrage Investigation</div>
-
-		<li class="pub-item">
-			<h2>Cost Viability and Cointegration Are Anti-Correlated in Liquid US ETF Pairs</h2>
-			<p class="role">A ground-truth-validated negative result for daily-frequency statistical arbitrage.</p>
-			<div class="links" style="display: flex; gap: 50px;">
-				<a href="https://zenodo.org/records/22059837">Read the paper</a>
-				<a href="https://github.com/michaelmross/stat-arb">Repo</a>
-			</div>
-		</li>
-
-		<li class="pub-item">
-			<h2>Triangular FX Residuals on a Retail Feed Are Real, Measurable, and a Fourteenth of Their Cost</h2>
-			<p class="role">A preregistered census, a rejected thin-cross hypothesis, and three unforced choices.</p>
-			<div class="links" style="display: flex; gap: 50px;">
-				<a href="https://zenodo.org/records/23063281">Read the paper</a>
-				<a href="https://github.com/michaelmross/stat-arb/tree/main/FX">Repo</a>
-			</div>
-		</li>
-		
-		<footer><b>2026</b> · <a href="mailto:michaelmross@cantab.net">Michael M. Ross</a> </footer>
-	
-    </div>
-
-</body>
-
-</html>
+const demo=document.getElementById("demo");
+let z=2,n=45;
+demo.addEventListener("click",event=>{
+ const target=event.target.closest("button");if(!target)return;
+ const index=[...demo.querySelectorAll("button")].indexOf(target);
+ const left=demo.querySelector(".scroll").scrollLeft;
+ if(target.hasAttribute("data-z"))z=+target.dataset.z;
+ if(target.hasAttribute("data-n"))n=+target.dataset.n;
+ demo.innerHTML=diagram(z,n);
+ demo.querySelector(".scroll").scrollLeft=left;
+ demo.querySelectorAll("button")[index].focus({preventScroll:true});
+});
+</script>
+</body></html> 		 	
