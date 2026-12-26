@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>The residue graph of the accelerated Collatz map — an interactive companion</title>
 <link href="./favicon.png" rel="icon" type="image/png"/>
-<meta name="description" content="Interactive notes on the nondeterministic residue graph G(K,M) of the accelerated Collatz map: coset fans, bit-reversed ordering, and why finite quotients cannot exclude cycles.">
+<meta name="description" content="Interactive notes on the nondeterministic residue graph G(K,M) of the accelerated Collatz map: target cosets, spike classes, closed walks and the exact recurrent component count for a fixed exponent cap.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
@@ -129,53 +129,74 @@ noscript p{
   background:var(--card); border:1px solid var(--rule); border-radius:8px;
   padding:1rem; font-size:15px;
 }
+h3{font:500 1.18rem "Fraunces",Georgia,serif;margin:2rem 0 .6rem}
+.formula{font-size:1.08em;padding:.45rem .9rem;border-left:2px solid var(--fam-d);overflow-wrap:anywhere}
+#info,#info2{white-space:pre-line;overflow-wrap:anywhere;line-height:1.6;min-height:4.5em}
+#info2,#summary,details,button,#precision,caption{font:13px/1.6 "IBM Plex Mono",monospace;color:var(--ink-2)}
+#info2{border-top:1px solid var(--rule);padding-top:.65rem;margin-top:.8rem}
+#stats,#stats2,.eyebrow,h2 .s,footer{color:var(--ink-2)}
+#stats,#stats2{flex:1 1 100%;margin:0}
+button,#precision{cursor:pointer;border:1px solid var(--rule);border-radius:6px;background:var(--paper);padding:5px 9px;color:var(--ink)}
+button:hover,button[aria-pressed="true"]{border-color:var(--fam-d);color:var(--fam-d-deep)}
+button:focus-visible,input:focus-visible,summary:focus-visible{outline:2px solid var(--fam-b);outline-offset:2px}
+#precision{width:6em;cursor:text}
+.presets,.examples{display:flex;flex-wrap:wrap;gap:6px}
+.examples{margin:0 0 .7rem}
+.examples button{font-size:12px}
+#cv{max-width:540px;margin:auto;touch-action:pan-y}
+#cv2{touch-action:pan-y}
+#mRange{width:100%;margin:.45rem 0 1rem;accent-color:var(--fam-d)}
+.split{height:13px;border-radius:3px;overflow:hidden;background:var(--dead)}
+#share{height:100%;background:var(--fam-d)}
+#summary{padding:.8rem 0;color:var(--ink);display:flex;flex-wrap:wrap;justify-content:space-between;gap:.3rem}
+details{border-top:1px solid var(--rule);padding:.6rem 0 0}
+summary{cursor:pointer}
+#integers{white-space:pre-line;overflow-wrap:anywhere;padding:.5rem 0}
+.tablewrap{overflow-x:auto;margin:1em 0}
+.tablewrap table{margin:0 auto;white-space:nowrap;font-variant-numeric:tabular-nums}
+caption{text-align:left;margin:0 0 .5rem}
+tbody tr:last-child{background:color-mix(in srgb,var(--fam-d) 8%,transparent);font-weight:500}
+.viz .controls{gap:10px 15px}
+.refs, .wrap{overflow-wrap:anywhere}
+@media(max-width:560px){
+  header{padding-top:2rem}.wrap{padding-left:1rem;padding-right:1rem}
+  .viz{padding:.75rem}.legend{gap:4px 10px}
+  .tablewrap table{font-size:11px;white-space:normal}
+  .tablewrap td,.tablewrap th{padding:5px 3px}
+  .tablewrap td{white-space:nowrap}
+  .tablewrap th{vertical-align:bottom}
+  .pattern code{font-size:.72em}
+  .presets button{padding:5px 7px}
+}
 </style>
 </head>
 <body>
 <div class="wrap">
 
 <header>
-  <p class="eyebrow">Interactive Companion · Collatz Map · August 2026</p>
+  <p class="eyebrow">Interactive Companion · Collatz Map · December 2026</p>
   <h1>The residue graph of the accelerated Collatz map</h1>
   <p class="byline">Michael M. Ross · <a href="mailto:michaelmross@cantab.net">michaelmross@cantab.net</a></p>
-  <p class="lede">A finite quotient of the Collatz dynamics, drawn in its own metric. Every node
-  below is an odd residue class modulo 2<sup><i>M</i></sup>; every edge is a step of the map that
-  some integer in the class can take. Laid out 2-adically, the graph's coset structure becomes
-  visible geometry &mdash; and so does the reason no such finite graph can rule out cycles.</p>
+  <p class="lede">How can every allowed sequence of exponents appear on a closed walk while the fraction of vertices on such walks tends to zero? Explore the graph, compare it with the spike train, then <a href="#recurrence">follow the count</a> beyond the range we can draw.</p>
 </header>
 
 <h2><span class="s">§1</span>The map and the partition</h2>
-<p>Collapse the even steps of the Collatz iteration and the dynamics live on odd integers under
-the accelerated map</p>
-<p class="pattern"><code>U(x) = (3x+1) / 2<sup>a(x)</sup></code>,&emsp;<code>a(x) = v<sub>2</sub>(3x+1)</code>,</p>
-<p>where <code>v<sub>2</sub></code> is the 2-adic valuation. The exponent <code>a(x)</code> is
-determined by <code>x mod 8</code>, which partitions the odd integers into three families:
-<span class="famD">D = {4n+3}</span> with <code>a = 1</code>,
-<span class="famB">B = {8n+1}</span> with <code>a = 2</code>, and
-<span class="famC">C = {8n+5}</span> with <code>a &ge; 3</code> &mdash; the <em>spikes</em>,
-where deep powers of two divide out at once. These three colors are the only colors on this page.</p>
+<p>Starting with a positive odd integer <i>x</i>, form <i>3x+1</i> and remove all factors of two. The accelerated Collatz map sends <i>x</i> to the next odd integer in its trajectory.</p>
+<p class="pattern"><code>U(x) = (3x+1) / 2<sup>a(x)</sup></code>,&emsp;<code>a(x) = v<sub>2</sub>(3x+1)</code>.</p>
+<p>The residue modulo 8 determines the <em>family</em>. On <span class="famD">D = {4n+3}</span> the exponent is 1, and on <span class="famB">B = {8n+1}</span> it is 2. On <span class="famC">C = {8n+5}</span> it can be any integer at least 3. These are the <em>spikes</em>. For example, 5 and 13 agree modulo 8, but their exponents are 4 and 3.</p>
 
-<h2><span class="s">§2</span>The graph G<sub>K,M</sub></h2>
-<p>Fix a modulus 2<sup><i>M</i></sup> and an exponent cap <code>max_a = K+3</code>. The graph
-<code>G<sub>K,M</sub></code> has a node for each odd residue <code>r mod 2<sup>M</sup></code> and
-an edge <code>r &rarr; s</code> whenever some integer <code>x &equiv; r</code> with
-<code>a(x) &le; max_a</code> has <code>U(x) &equiv; s</code>. The key point is that this graph is
-<em>nondeterministic</em>: knowing <code>x mod 2<sup>M</sup></code> determines
-<code>U(x)</code> only modulo <code>2<sup>M&minus;a</sup></code>, because the division by
-<code>2<sup>a</sup></code> consumes <code>a</code> bits. So each node has not one successor but a
-full coset of <code>2<sup>a</sup></code> of them &mdash; the top <code>a</code> bits of the target
-are free, fixed by bits of <code>x</code> the residue never saw. Any genuine cycle of integers
-with exponents <code>&le; max_a</code> projects to a directed cycle here; that is the sense in
-which the graph could, in principle, exclude cycles &mdash; if it were acyclic.</p>
+<h2 id="graph"><span class="s">§2</span>The graph G<sub>K,M</sub></h2>
+<p>Each vertex is an odd residue modulo 2<sup><i>M</i></sup>. Draw an edge <i>r</i> → <i>s</i> if some positive odd <i>x</i> in class <i>r</i> has <i>U</i>(<i>x</i>) in class <i>s</i> and its exponent is at most <code>A = K+3</code>. We use <code>K = 7</code>, so <code>A = 10</code>. The count includes loops and counts each ordered pair once.</p>
+<p>Try <strong>53</strong> at <i>M</i> = 7. The integers 53 and 181 represent the same vertex modulo 128. Their successors are 5 and 17. The highlighted fan shows all 32 possible successors, including 53 itself.</p>
 
 <figure>
 <div class="viz">
   <div class="controls">
     <label for="msel">modulus 2<sup>M</sup>
       <select id="msel" aria-label="Choose the modulus exponent M">
-        <option value="7">M = 7</option>
+        <option value="7" selected>M = 7</option>
         <option value="8">M = 8</option>
-        <option value="9" selected>M = 9</option>
+        <option value="9">M = 9</option>
         <option value="10">M = 10</option>
         <option value="11">M = 11</option>
         <option value="12">M = 12</option>
@@ -193,49 +214,34 @@ which the graph could, in principle, exclude cycles &mdash; if it were acyclic.<
     <span><span class="dot" style="background:var(--fam-d)"></span>D&ensp;a = 1</span>
     <span><span class="dot" style="background:var(--fam-b)"></span>B&ensp;a = 2</span>
     <span><span class="dot" style="background:var(--fam-c)"></span>C&ensp;spike, a &ge; 3</span>
-    <span><span class="dot" style="background:var(--dead)"></span>outside giant SCC</span>
+    <span><span class="dot" style="background:var(--dead)"></span>outside the recurrent SCC</span>
+  </div>
+  <div class="examples" aria-label="Inspect an example residue" role="group">
+    <button type="button" data-precision="7" data-residue="53">53 · 32 targets</button>
+    <button type="button" data-precision="7" data-residue="85">85 · all targets</button>
+    <button type="button" data-precision="12" data-residue="2275">2275 · outside at M = 12</button>
   </div>
   <canvas id="cv" tabindex="0" role="img"
     aria-label="Circular graph of odd residues. Nodes are colored by family and edges fan out to 2-adic cosets. Hover or use arrow keys to inspect a node."></canvas>
-  <div id="info">Hover over a perimeter node &mdash; or focus the circle and use &larr; &rarr; &mdash; to inspect its residue, exponent, and target coset.</div>
+  <div id="info" aria-live="polite">Hover over a perimeter node &mdash; or focus the circle and use &larr; &rarr; &mdash; to inspect its residue, exponent, and target coset.</div>
 </div>
-<figcaption>The graph <code>G<sub>K,M</sub></code> with <code>K = 7</code>
-(<code>max_a = 10</code>). Each node's out-edges land on one 2-adic coset; in bit-reversed
-ordering a coset is a contiguous arc, so fan width <em>is</em> the exponent. Switch to natural
-ordering to see the same graph without its metric.</figcaption>
+<figcaption>Hover over a vertex, tap it or use the arrow keys on the circle. Switch between bit-reversed and natural order to see how the same targets form an arc in one layout and spread around the circle in the other. A gray vertex lies outside the recurrent component.</figcaption>
 </figure>
-<noscript><p>The figure on this page is computed live in the browser and needs JavaScript.
-The same graph can be generated with <code>residue_graph.py</code> from the repository linked
-below.</p></noscript>
+<noscript><p>Enable JavaScript for the graph, spike train and count explorer. The recurrence and examples below also work by hand.</p></noscript>
 
 <h2><span class="s">§3</span>Reading the picture</h2>
-<p>Hover over any node. A <span class="famD">teal</span> node (family D, <code>a = 1</code>) throws a
-tight fan of 2 targets; a <span class="famB">violet</span> node (B, <code>a = 2</code>) a fan of
-4; a <span class="famC">coral</span> spike sprays 8, 16, 32 or more. The inspector under the
-circle shows why: the target residues agree in their low <code>M&minus;a</code> bits and differ
-freely in the top <code>a</code> &mdash; one congruence class, drawn as one arc. This works
-because the nodes are placed in <em>bit-reversed</em> order, which makes 2-adically close
-residues neighbors on the circle: distance on the circle approximates distance in
-<code>&#x2124;<sub>2</sub></code>. In the natural (archimedean) ordering, the identical edge set
-collapses into an undifferentiated chord tangle. The comparison is the point: this object has a
-geometry, and it is not the geometry of the number line.</p>
+<p>When <code>a = v<sub>2</sub>(3r+1) &lt; M</code>, all representatives of <i>r</i> have the same exponent. If <i>a</i> is within the cap, the targets are exactly</p>
+<p class="formula"><i>s</i> ≡ (3<i>r</i>+1) / 2<sup><i>a</i></sup> &nbsp;(mod 2<sup><i>M−a</i></sup>).</p>
+<p>The low <i>M−a</i> bits agree. The other <i>a</i> bits vary freely, giving 2<sup><i>a</i></sup> targets. Reading the bits in reverse makes these targets consecutive. A vertex of <span class="famD">family D</span> has two targets and one of <span class="famB">family B</span> has four. If the exponent exceeds the cap, the vertex has no outgoing edge.</p>
+<p><strong>One class needs a different rule.</strong> When 3<i>r</i>+1 ≡ 0 modulo 2<sup><i>M</i></sup>, the residue gives only the lower bound <i>a</i> ≥ <i>M</i>. If <i>M</i> ≤ <i>A</i>, each exponent from <i>M</i> to <i>A</i> permits every odd target. If <i>M</i> &gt; <i>A</i>, none is possible. For instance, <i>U</i>(85+128<i>t</i>) = 2+3<i>t</i> for odd positive <i>t</i>, giving all 64 odd targets at exponent 7. The graph at <i>M</i> = 7 therefore has 448 edges. Figure 2 of the paper omits the 64 from 85 and the six other loops for clarity.</p>
 
-<h2><span class="s">§4</span>The spike train</h2>
-<p>There is a second picture, complementary to the circle: plot the exponent
-<code>a(x) = v<sub>2</sub>(3x+1)</code> over consecutive odd <code>x</code>. Families
-<span class="famD">D</span> and <span class="famB">B</span> lay down a baseline of 1s and 2s;
-family <span class="famC">C</span> contributes the isolated tall excursions &mdash; a spike
-train. Its shape is the most familiar object in elementary number theory, the division-by-two
-(&ldquo;ruler&rdquo;) pattern: since <code>x &#8614; 3x+1</code> is a 2-adic isometry, the
-valuation landscape it produces is the classical one, merely shifted in phase. Heights
-<code>&ge; k</code> occupy a single residue class mod <code>2<sup>k</sup></code> and thin out
-dyadically.</p>
-
+<h2 id="spikes"><span class="s">§4</span>The spike train</h2>
+<p>Read the exponent above each consecutive odd input. Heights at least <i>k</i> occur in one residue class modulo 2<sup><i>k</i></sup>, since 3 is invertible there. Half of that class reaches the next height.</p>
 <figure>
 <div class="viz">
   <div class="controls">
     <label for="start2">start x
-      <input id="start2" type="text" inputmode="numeric" value="1"
+      <input id="start2" type="text" maxlength="80" inputmode="numeric" value="1"
         style="width:110px;font-family:'IBM Plex Mono',ui-monospace,monospace;font-size:13px;padding:5px 8px;border:1px solid var(--rule);border-radius:6px;background:var(--paper);color:var(--ink);">
     </label>
     <label for="span2">window
@@ -245,67 +251,65 @@ dyadically.</p>
         <option value="512">512 odds</option>
       </select>
     </label>
-    <button id="pl2" style="font-family:'IBM Plex Mono',ui-monospace,monospace;font-size:13px;padding:5px 10px;border:1px solid var(--rule);border-radius:6px;background:var(--paper);color:var(--ink);cursor:pointer;">&#8249;</button>
-    <button id="pr2" style="font-family:'IBM Plex Mono',ui-monospace,monospace;font-size:13px;padding:5px 10px;border:1px solid var(--rule);border-radius:6px;background:var(--paper);color:var(--ink);cursor:pointer;">&#8250;</button>
+    <button id="pl2" aria-label="Previous window" style="font-family:'IBM Plex Mono',ui-monospace,monospace;font-size:13px;padding:5px 10px;border:1px solid var(--rule);border-radius:6px;background:var(--paper);color:var(--ink);cursor:pointer;">&#8249;</button>
+    <button id="pr2" aria-label="Next window" style="font-family:'IBM Plex Mono',ui-monospace,monospace;font-size:13px;padding:5px 10px;border:1px solid var(--rule);border-radius:6px;background:var(--paper);color:var(--ink);cursor:pointer;">&#8250;</button>
     <span id="stats2" style="font-family:'IBM Plex Mono',ui-monospace,monospace;font-size:12.5px;color:var(--ink-3);margin-left:auto;"></span>
   </div>
   <canvas id="cv2" tabindex="0" role="img"
     aria-label="Bar chart of the exponent a(x) over consecutive odd integers. Hover over a bar to inspect it."
     style="cursor:crosshair"></canvas>
-  <div id="info2">Hover over a bar &mdash; deep spikes show their half-rotation tower.</div>
+  <div id="info2" aria-live="polite">Hover over a bar or use the arrow keys to inspect the exponent.</div>
 </div>
-<figcaption>The exponent landscape. Hover over a spike of height <code>&ge; 5</code> and the
-inspector prints its tower decomposition
-<code>L<sub>c</sub>(n) = 4<sup>j</sup>&middot;L<sub>&sigma;<sup>&minus;j</sup>(c)</sub>(m)</code>.
-The marked spike at <code>x = 53</code> (height 5) is the same object as a 32-edge fan of the
-node 53 in the circle of &sect;2&ndash;3 at <code>M = 7</code>: spike height there is fan
-width here.</figcaption>
+<figcaption>Hover over a bar, tap it or use the arrow keys. At 53 the height is 5 and the inspector gives <i>L</i><sub>2</sub>(2) = 20 = 4<i>L</i><sub>5</sub>(0). Removing a factor of four changes the subscript by the rule 2 → 5 → 8 → 2. The same height gives the 32 targets in §2 when <i>M</i> = 7.</figcaption>
 </figure>
+<p>The three spike classes are <code>C₁ = 24n+5</code>, <code>C₂ = 24n+21</code> and <code>G = 24n+13</code>. Their heights equal 3 + <i>v</i><sub>2</sub>(<i>L</i><sub>c</sub>(<i>n</i>)) for <i>L</i><sub>c</sub>(<i>n</i>) = 9<i>n</i>+<i>c</i>, with <i>c</i> = 2, 8 and 5 respectively. Along an orbit, the preceding exponent determines a successor spike’s class. An odd exponent leads to C₁ and an even one to G. No successor is divisible by 3, so C₂ never occurs as a successor.</p>
 
-<p>The correspondence between the two pictures is exact. A spike of height <code>a</code> in
-this train is, reduced mod <code>2<sup>M</sup></code>, a node of out-degree
-<code>2<sup>a</sup></code> in the graph &mdash; one coset, one arc. Height in one
-representation is width in the other; and the fans are precisely what the deterministic
-shortcut of &sect;5 throws away.</p>
+<h2 id="recurrence"><span class="s">§5</span>Which vertices lie on closed walks?</h2>
+<p>The vertices on closed walks form one strongly connected component (SCC). Each can reach every other by a directed path. At <i>M</i> = 13 only 8 of 4,096 vertices lie outside. At higher precision the fraction outside <em>increases</em>, tending to one for any fixed cap.</p>
+<p>To count the component, record <i>M</i> successive parities under the shortcut map, which halves an even input and sends an odd input to (3<i>x</i>+1)/2. Each odd residue gives a different string starting with 1. The distance between successive ones is the division exponent. A vertex lies on a closed walk exactly when the remaining <i>M</i>−1 bits avoid <i>A</i> consecutive zeros.</p>
+<p>Let <i>f</i><sub>A</sub>(<i>n</i>) count those allowed tails of length <i>n</i>. If <i>n</i> &lt; <i>A</i>, all 2<sup><i>n</i></sup> tails qualify. Otherwise the first 1 must occur in one of the first <i>A</i> positions, giving the recurrence in Theorem 1.</p>
+<p class="formula"><i>f</i><sub>A</sub>(<i>n</i>) = <i>f</i><sub>A</sub>(<i>n</i>−1) + ⋯ + <i>f</i><sub>A</sub>(<i>n</i>−<i>A</i>).</p>
 
-<h2><span class="s">§5</span>Recurrence, and what finite graphs cannot show</h2>
-<p>If <code>G<sub>K,M</sub></code> were acyclic away from the fixed point at 1, bounded-exponent
-Collatz cycles would be excluded. It is nowhere near acyclic. At every modulus tested the graph
-has one giant strongly connected component containing all but a vanishing sliver of nodes
-&mdash; the gray stragglers, which are exactly the residue classes whose exponent exceeds
-<code>max_a</code> (they emit no edges under the cap) together with the nodes stranded behind
-them, <code>(M&minus;9)&middot;2<sup>M&minus;12</sup></code> in all for <code>K = 7</code>:</p>
+<figure class="counter">
+<div class="viz">
+  <div class="controls">
+    <label for="precision">Precision M <input type="number" id="precision" min="7" max="8192" value="22" step="1"></label>
+    <div class="presets" aria-label="Example precisions" role="group">
+      <button type="button" data-m="13">13</button>
+      <button type="button" data-m="22">22</button>
+      <button type="button" data-m="1024">1,024</button>
+      <button type="button" data-m="4096">4,096</button>
+    </div>
+  </div>
+  <input type="range" min="7" max="8192" id="mRange" value="22" aria-label="Precision M for the recurrence">
+  <div class="split" aria-hidden="true"><div id="share"></div></div>
+  <div id="summary" aria-live="polite"></div>
+  <details><summary>Exact vertex counts</summary><div id="integers"></div></details>
+</div>
+<figcaption>The teal segment shows the share on closed walks. Gray shows the share outside. The cap stays at 10. Try <i>M</i> = 1,024 and 4,096 to see the change without building the graph.</figcaption>
+</figure>
+<div class="tablewrap">
 <table>
-<caption class="eyebrow" style="caption-side:top; text-align:left; margin-bottom:.4rem">giant SCC across moduli, K = 7</caption>
-<thead><tr><th scope="col">M</th><th scope="col">nodes</th><th scope="col">giant SCC</th><th scope="col">outside</th></tr></thead>
-<tbody>
-<tr><td>11</td><td>1,024</td><td>1,023</td><td>1</td></tr>
-<tr><td>12</td><td>2,048</td><td>2,045</td><td>3</td></tr>
-<tr><td>13</td><td>4,096</td><td>4,088</td><td>8</td></tr>
-<tr><td>14</td><td>8,192</td><td>8,172</td><td>20</td></tr>
-<tr><td>15</td><td>16,384</td><td>16,336</td><td>48</td></tr>
-<tr><td>16</td><td>32,768</td><td>32,656</td><td>112</td></tr>
-<tr><td>17</td><td>65,536</td><td>65,280</td><td>256</td></tr>
-<tr><td>18</td><td>131,072</td><td>130,496</td><td>576</td></tr>
-<tr><td>19</td><td>262,144</td><td>260,864</td><td>1,280</td></tr>
-<tr><td>20</td><td>524,288</td><td>521,472</td><td>2,816</td></tr>
-</tbody>
+<caption>Vertices at cap 10</caption>
+<thead><tr><th scope="col">M</th><th scope="col">Total</th><th scope="col">On closed walks</th><th scope="col">Outside</th><th scope="col">Outside (%)</th></tr></thead>
+<tbody id="countrows"></tbody>
 </table>
-<p>There is a tempting shortcut here, and it is wrong. Treat each residue as an integer, give it
-the single successor <code>U(r) mod 2<sup>M</sup></code>, and the resulting <em>deterministic</em>
-graph really is acyclic at these parameters. But that graph omits edges a genuine cycle would
-use: an actual integer's successor residue is only pinned down modulo
-<code>2<sup>M&minus;a</sup></code>, and the deterministic quotient silently picks one of the
-<code>2<sup>a</sup></code> candidates. Its acyclicity is an artifact of thrown-away fan width
-&mdash; each fan above is exactly what it discards. The sound graph is the nondeterministic one,
-and the sound graph is recurrent. Full statements, proofs, and the wider program are in the
-paper&nbsp;[1].</p>
+</div>
+<p>For 11 ≤ <i>M</i> ≤ 21 the outside count is (<i>M</i>−9)2<sup><i>M</i>−12</sup>. At <i>M</i> = 22, the tail <code>0000000000&thinsp;1&thinsp;0000000000</code> is the first with two separate runs of ten zeros. Counting it once gives <strong>13,311</strong> outside. For any fixed cap, each disjoint block of <i>A</i> bits must avoid the all-zero block. The fraction on closed walks is at most (1−2<sup>−<i>A</i></sup>)<sup>⌊(<i>M</i>−1)/<i>A</i>⌋</sup>, which tends to zero.</p>
 
-<h2><span class="s">§6</span>Reproduce it</h2>
-<p>Everything on this page is computed in your browser from the definitions above &mdash; the
-graph, the strongly connected components, the layout. The same construction as a standalone
-script, <code>residue_graph.py</code>, lives in the repository&nbsp;[3]. Generate the table 
-with: <code>python3 residue_graph.py --sweep 7 11 20</code></p>
+<h3>Every capped word still occurs</h3>
+<p>A positive integer cycle projects to a closed walk. Distinct terms can project to the same vertex. By Proposition 5, every nonempty word with letters from 1 to <i>A</i> labels a closed walk at every dyadic precision, and each labeled closed walk lifts to all higher precisions. The shrinking component still carries <em>all</em> these words.</p>
+<p>For example, <code>55 → 83 → 125 → 47</code> has exponents (1,1,3) and returns modulo 8. The word admits a return modulo every power of two, with the starting integer allowed to vary. Exact closure would require <code>5x = 19</code>. Even a return modulo 5 is impossible for this word. Proposition 6 shows that any fixed finite set of moduli admits other words on {1,3} that pass all those return tests simultaneously and still fail integer closure.</p>
+
+<h3>What if we keep just one successor?</h3>
+<p>Using the least positive representative loses the edge from 53 to 17 at <i>M</i> = 7. This deterministic rule can also produce cycles of its own. At <i>M</i> = 12 it gives</p>
+<p class="formula"><code>871 → 1307 → 1961 → 1471 → 2207 → 3311 → 871</code>,</p>
+<p>because <i>U</i>(3311) = 4967 ≡ 871 modulo 4096. Apart from the loop at 1, the cycle lengths are 25 at <i>M</i> = 11, 6 and 7 at 12, none at 13 through 19, and 22 at 20. The absence of cycles in this variant cannot exclude integer cycles.</p>
+
+<h2><span class="s">§6</span>Reproduce the counts</h2>
+<p>The circle computes the directed graph and its SCCs for <i>M</i> = 7 through 12. The table and precision control use exact integer arithmetic and the recurrence. For an independent check, download <a href="https://github.com/michaelmross/Collatz/blob/main/residue_graph.py"><code>residue_graph.py</code></a> and run</p>
+<p class="formula"><code>python3 residue_graph.py --sweep 7 11 20</code></p>
+<p>The script requires <i>M</i> &gt; <i>A</i>. Its <code>giant SCC</code> column counts vertices on closed walks. The table extends the sweep by two rows to show where the short formula first fails.</p>
 
 <div class="refs">
 <h2><span class="s">§7</span>References</h2>
@@ -319,11 +323,12 @@ Zenodo (2026). <a href="https://doi.org/10.5281/zenodo.19387418">doi:10.5281/zen
 <a href="https://doi.org/10.6084/m9.figshare.24778641">doi:10.6084/m9.figshare.24778641</a>,
 <a href="https://doi.org/10.6084/m9.figshare.24778536">doi:10.6084/m9.figshare.24778536</a></li>
 <li>D. J. Bernstein, <em>A non-iterative 2-adic statement of the 3n+1 conjecture</em>,
-Proc. Amer. Math. Soc. 121 (1994), 405&ndash;408 &mdash; the 2-adic conjugacy behind the
-recurrence heuristic of §5.</li>
+Proc. Amer. Math. Soc. 121 (1994), 405&ndash;408.</li>
+<li>T. Laarhoven and B. de Weger, <em>The Collatz conjecture and De Bruijn graphs</em>,
+Indag. Math. 24 (2013), 971–983. <a href="https://doi.org/10.1016/j.indag.2013.03.003">doi:10.1016/j.indag.2013.03.003</a></li>
 </ol>
 </div>
-<footer>Single file, no dependencies, no network. Built with Claude Fable 5.</p></footer>
+<footer>All calculations run in your browser. Original implementation built with Claude Fable 5.</footer>
 
 </div>
 <script>
@@ -353,10 +358,14 @@ function build(M){
   for(i=0;i<N;i++){
     r=nodes[i];
     var t=(3*r+1)%mod,out=[];expo[i]=-1;base[i]=-1;
-    if(t!==0){
+    if(t===0){
+      // Every odd target has a lift for each exponent M through MAXA.
+      // Count each ordered pair once, even when it has several labels.
+      if(M<=MAXA) for(var dest=0;dest<N;dest++) out.push(dest);
+    }else{
       var a=v2(t);
+      expo[i]=a;
       if(a<=MAXA){
-        expo[i]=a;
         var b0=((3*r+1)>>a)%(mod>>a),step=mod>>a;
         base[i]=b0;
         for(var k2=0;k2<(1<<a);k2++)out.push(idx[(b0+k2*step)%mod]);
@@ -446,24 +455,34 @@ function draw(){
     ctx.beginPath();ctx.arc(X[i],Y[i],i===hover?nr+2.5:nr,0,7);ctx.fill();
   }
   G.X=X;G.Y=Y;
-  stats.textContent=G.N+' nodes · '+G.ec.toLocaleString()+' edges · giant SCC '+G.bigsz+'/'+G.N;
+  stats.textContent=G.N+' nodes · '+G.ec.toLocaleString()+' edges · on closed walks '+G.bigsz+'/'+G.N;
 }
 function describe(i){
-  if(i<0){info.innerHTML='Hover over a perimeter node &mdash; or focus the circle and use &larr; &rarr; &mdash; to inspect its residue, exponent, and target coset.';return;}
-  var r=G.nodes[i],M=G.M;
-  if(G.expo[i]<0){
-    info.innerHTML='<b>x &equiv; '+r+'</b> = '+bin(r,M)+'&#8322;  (mod 2^'+M+')\n'
-      +'a(x) &gt; max_a = '+MAXA+' on this class &mdash; no edges under the exponent cap; outside the giant SCC.';
-    return;
+  if(i<0){info.textContent='Hover over a vertex, tap it or use the arrow keys to inspect its targets.';return;}
+  var r=G.nodes[i],M=G.M,a=G.expo[i],b=G.base[i],out=G.adj[i];
+  var head='<b>r = '+r+'</b> · '+bin(r,M)+'₂ · family '+['D','B','C'][fam(a)];
+  var label=G.comp[i]===G.big?'On closed walks':'Outside the recurrent component';
+  if(a===-1){
+    head+=' · a ≥ '+M;
+    if(out.length) head+='\nEvery odd target ('+G.N+'), with '+(M===MAXA?'a = '+M:'any a from '+M+' to '+MAXA)+'.';
+    else head+='\nNo targets. The minimum exponent exceeds the cap of '+MAXA+'.';
+  }else{
+    head+=' · a = '+a;
+    if(!out.length) head+='\nNo targets. This exponent exceeds the cap of '+MAXA+'.';
+    else head+='\n'+out.length+' targets ≡ <b>'+b+'</b> (mod '+(1<<(M-a))+') · '+(M-a)+' fixed low '+(M-a===1?'bit':'bits')+'.';
   }
-  var a=G.expo[i],b=G.base[i];
-  info.innerHTML='<b>x &equiv; '+r+'</b> = '+bin(r,M)+'&#8322;  (mod 2^'+M+') · family '+['D','B','C'][fam(a)]+' · a = '+a+' · out-degree 2^'+a+' = '+G.adj[i].length+'\n'
-    +'targets &equiv; <b>'+b+'</b> = '+bin(b,M-a)+'&#8322;  (mod 2^'+(M-a)+') &mdash; low '+(M-a)+' bits fixed, top '+a+' bits free: one coset, one arc.';
+  info.innerHTML=head+'\n'+label+(out.includes(i)?' · includes a self-loop':'')+'.';
 }
 function setHover(i){hover=i;draw();describe(i);}
-function rebuild(){loadPal();G=build(parseInt(document.getElementById('msel').value,10));setHover(-1);}
+function rebuild(){loadPal();G=build(parseInt(document.getElementById('msel').value,10));setHover(G.M===7?26:-1);}
 document.getElementById('msel').addEventListener('change',rebuild);
 document.getElementById('osel').addEventListener('change',function(e){order=e.target.value;draw();});
+document.querySelectorAll('[data-residue]').forEach(function(btn){
+  btn.addEventListener('click',function(){
+    document.getElementById('msel').value=btn.dataset.precision;
+    rebuild();setHover((+btn.dataset.residue-1)/2);
+  });
+});
 function nearest(mx,my){
   var bi=-1,bd=196;
   for(var i=0;i<G.N;i++){
@@ -477,17 +496,26 @@ function pointer(e){
   var px=(e.touches?e.touches[0].clientX:e.clientX)-rc.left;
   var py=(e.touches?e.touches[0].clientY:e.clientY)-rc.top;
   var bi=nearest(px,py);
-  if(bi!==hover)setHover(bi);
+  if(bi>=0&&bi!==hover)setHover(bi);
 }
 cv.addEventListener('mousemove',pointer);
 cv.addEventListener('touchstart',function(e){pointer(e);},{passive:true});
 cv.addEventListener('touchmove',function(e){pointer(e);},{passive:true});
-cv.addEventListener('mouseleave',function(){setHover(-1);});
+// Keep the last selection visible while the reader compares the two orders.
+cv.addEventListener('click',pointer);
 cv.addEventListener('keydown',function(e){
   if(e.key!=='ArrowRight'&&e.key!=='ArrowLeft')return;
   e.preventDefault();
   var step=e.key==='ArrowRight'?1:-1;
-  setHover(((hover<0?0:hover)+step+G.N)%G.N);
+  function reverse(k){
+    var result=0;
+    for(var j=0;j<G.M-1;j++)result=(result<<1)|((k>>j)&1);
+    return result;
+  }
+  if(hover<0){setHover(step>0?0:G.N-1);return;}
+  var position=order==='bitrev'?reverse(hover):hover;
+  position=(position+step+G.N)%G.N;
+  setHover(order==='bitrev'?reverse(position):position);
 });
 window.addEventListener('resize',draw);
 if(window.matchMedia){
@@ -513,7 +541,12 @@ function entry(x){
   return{x:x,a:a,key:key,c:c};
 }
 function build(){
-  var raw=(document.getElementById('start2').value||'1').replace(/\D/g,'')||'1';
+  var raw=document.getElementById('start2').value.trim().replace(/,/g,'');
+  if(!/^[0-9]+$/.test(raw)){
+    document.getElementById('start2').value=data.length?data[0].x.toString():'1';
+    info.textContent='Enter a positive integer for the first bar.';
+    return;
+  }
   var s=BigInt(raw);
   if(s<1n)s=1n;
   if(s%2n===0n)s+=1n;
@@ -535,7 +568,8 @@ function draw(){
   var unit=plotH/maxA;
   ctx.font='10px "IBM Plex Mono",ui-monospace,monospace';
   ctx.fillStyle=css('--ink-3');ctx.strokeStyle=css('--rule');
-  for(var g=2;g<=maxA;g+=2){
+  var interval=2*Math.ceil(maxA/24);
+  for(var g=interval;g<=maxA;g+=interval){
     var y=H-padB-g*unit;
     ctx.beginPath();ctx.moveTo(padL,y);ctx.lineTo(W-4,y);ctx.stroke();
     ctx.fillText(String(g),4,y+3);
@@ -571,11 +605,11 @@ function tower(d){
   return{chain:chain,steps:steps};
 }
 function describe(i){
-  if(i<0){info.innerHTML='Hover over a bar &mdash; deep spikes show their half-rotation tower.';return;}
+  if(i<0){info.innerHTML='Hover over a bar or use the arrow keys to inspect the exponent.';return;}
   var d=data[i],head='<b>x = '+d.x+'</b> · a(x) = '+d.a;
   if(d.key!=='C'){info.innerHTML=head+' · family '+d.key+(d.key==='D'?' (baseline 1)':' (baseline 2)');return;}
   var t=tower(d);
-  info.innerHTML=head+' · spike, subfamily '+SUBN[d.c]+'\n'+t.chain+(t.steps>0?'   (half-rotation \u00d7'+t.steps+')':'   (depth &lt; 5: no rotation step)');
+  info.innerHTML=head+' · spike, subfamily '+SUBN[d.c]+'\n'+t.chain+(t.steps>0?'   (half-rotation \u00d7'+t.steps+')':'   (height below 5)');
 }
 function nearest(mx){var i=Math.floor((mx-cv._padL)/cv._bw);return(i>=0&&i<data.length)?i:-1;}
 function pointer(e){
@@ -592,18 +626,18 @@ cv.addEventListener('keydown',function(e){
   if(e.key!=='ArrowRight'&&e.key!=='ArrowLeft')return;
   e.preventDefault();
   var s=e.key==='ArrowRight'?1:-1;
-  hover=((hover<0?0:hover)+s+data.length)%data.length;
+  hover=hover<0?(s>0?0:data.length-1):(hover+s+data.length)%data.length;
   draw();describe(hover);
 });
 document.getElementById('start2').addEventListener('change',build);
 document.getElementById('span2').addEventListener('change',build);
 document.getElementById('pl2').addEventListener('click',function(){
-  var s=BigInt(document.getElementById('start2').value),w=BigInt(document.getElementById('span2').value);
+  var s=data[0].x,w=BigInt(document.getElementById('span2').value);
   s-=2n*w;if(s<1n)s=1n;
   document.getElementById('start2').value=s.toString();build();
 });
 document.getElementById('pr2').addEventListener('click',function(){
-  var s=BigInt(document.getElementById('start2').value),w=BigInt(document.getElementById('span2').value);
+  var s=data[0].x,w=BigInt(document.getElementById('span2').value);
   document.getElementById('start2').value=(s+2n*w).toString();build();
 });
 window.addEventListener('resize',draw);
@@ -613,5 +647,48 @@ if(window.matchMedia){
 build();
 })();
 </script>
-</body>
+<script>
+(function(){
+  'use strict';
+  const byID = id => document.getElementById(id);
+  const cap = 10, limit = 8192, f = [1n];
+  for (let n=1; n<limit; n++) {
+    if (n<cap) f.push(1n << BigInt(n));
+    else {
+      let sum=0n;
+      for (let j=1; j<=cap; j++) sum+=f[n-j];
+      f.push(sum);
+    }
+  }
+  const fmt = n => n.toLocaleString('en-US');
+  function counts(M) {
+    const total=1n<<BigInt(M-1), on=f[M-1], outside=total-on;
+    // Round the percentage to three decimals before converting to Number.
+    const milli=Number((100000n*outside + total/2n)/total);
+    return {total,on,outside,milli};
+  }
+  const percent = x => (x/1000).toFixed(3);
+  const rows = byID('countrows');
+  for(let M=11;M<=22;M++) {
+    const c=counts(M), row=rows.insertRow();
+    for (const value of [M,fmt(c.total),fmt(c.on),fmt(c.outside),percent(c.milli)])
+      row.insertCell().textContent=value;
+  }
+  const box=byID('precision'), range=byID('mRange');
+  const buttons=document.querySelectorAll('[data-m]');
+  function show(M) {
+    box.value=range.value=M;
+    const c=counts(M);
+    byID('share').style.width=percent(100000-c.milli)+'%';
+    byID('summary').innerHTML='<span><b>'+percent(100000-c.milli)+'%</b> on closed walks</span><span><b>'+percent(c.milli)+'%</b> outside</span>';
+    byID('integers').textContent='M = '+fmt(M)+'\nTotal  '+fmt(c.total)+'\nOn closed walks  '+fmt(c.on)+'\nOutside  '+fmt(c.outside);
+    buttons.forEach(b=>b.setAttribute('aria-pressed',String(+b.dataset.m===M)));
+  }
+  range.addEventListener('input',()=>show(+range.value));
+  box.addEventListener('change',()=>show(box.value===''?+range.value:Math.min(limit,Math.max(7,Math.round(+box.value)))));
+  box.addEventListener('keydown',e=>{if(e.key==='Enter')box.blur()});
+  buttons.forEach(b=>b.addEventListener('click',()=>show(+b.dataset.m)));
+  show(+box.value);
+})();
+</script></body>
 </html>
